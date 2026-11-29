@@ -32,6 +32,7 @@ ex-fledgling	It's a fledgling company with only five employees.
 ex-foam	I'd like a cappuccino with extra foam.
 ex-forehead	She kissed him on the forehead.
 ex-forfeit	If you cancel now, you'll forfeit your deposit.
+ex-forsake	Do not forsake me, oh my darling.
 ex-foster	The program aims to foster cooperation between schools.
 ex-garner	The proposal garnered a lot of support.
 ex-gifted	He's a gifted musician.
