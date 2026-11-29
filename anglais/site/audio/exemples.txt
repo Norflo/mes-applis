@@ -21,6 +21,7 @@ ex-deter	They put up a sign to deter trespassers.
 ex-draft	I've written a first draft of the letter.
 ex-dusk	The streetlights come on at dusk.
 ex-engulf	The house was quickly engulfed in flames.
+ex-estate	The real estate project is having trouble.
 ex-etch	That day is etched in my memory forever.
 ex-evenly	Spread the butter evenly on the bread.
 ex-fancy	We had dinner at a fancy restaurant.
