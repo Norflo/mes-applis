@@ -68,6 +68,7 @@ ex-locker-room	The players are in the locker room.
 ex-loiter	Please don't loiter in front of the store.
 ex-lurk	There is a critter lurking under this rock.
 ex-moat	The castle is surrounded by a moat.
+ex-numb	We found the lost hiker numb with cold.
 ex-onward	From now onward, I'll be more careful.
 ex-overtake	Never overtake on a bend.
 ex-per	The speed limit is 50 kilometres per hour.
