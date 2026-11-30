@@ -1,0 +1,69 @@
+# Appli « Mes dramas » (dossier dramas/) : fabrique l'APK et le publie dans la release « dramas ».
+# Lien de téléchargement direct :
+#   https://github.com/Norflo/revisions-anglais/releases/download/dramas/MesDramas.apk
+name: Mes dramas - APK
+
+on:
+  push:
+    branches: [main]
+    paths: ["dramas/**", ".github/workflows/dramas-apk.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dramas-apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            dramas
+            .github
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Même clé que l'appli d'anglais : les mises à jour s'installent par-dessus sans perdre
+      # les photos ni les séries cochées. Sans les secrets, clé de debug (à éviter).
+      - name: Clé de signature
+        env:
+          KEYSTORE_B64: ${{ secrets.ANGLAIS_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/app.jks"
+            echo "APP_KEYSTORE=$RUNNER_TEMP/app.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Secrets ANGLAIS_KEYSTORE_* absents : APK signé avec une clé de debug."
+          fi
+
+      - name: Compilation de l'APK
+        working-directory: dramas/android
+        env:
+          APP_KEYSTORE_PASSWORD: ${{ secrets.ANGLAIS_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/MesDramas.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MesDramas
+          path: MesDramas.apk
+
+      - name: Publication (release « dramas »)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete dramas --yes --cleanup-tag 2>/dev/null || true
+          gh release create dramas MesDramas.apk \
+            --title "Mes dramas (version ${{ github.run_number }})" \
+            --notes "Téléchargez MesDramas.apk ci-dessous et ouvrez-le sur le téléphone." \
+            --latest=false

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mes actrices et dramas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyeux, doux, comme un album photo pastel
+   IDEA: des bulles de verre liquide qui flottent sur une aurore de couleurs
+   PICTURE: une pastille de verre colorée par actrice, avec son nom en caractères
+   COLOUR and TYPE: aurore rose, lavande, turquoise et pêche ; Nunito arrondi + Noto Serif SC
+   LAYOUT: fiches en verre dépoli, pastille à gauche, séries à droite, filtres en pilules */
+:root{color-scheme:light dark;
+--ink:light-dark(#2b2140,#f4f0ff);--soft:light-dark(#5d5278,#cfc6ea);
+--glass:light-dark(rgba(255,255,255,.42),rgba(40,30,70,.42));--edge:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.16));
+--shine:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.22));--shadow:light-dark(rgba(80,50,140,.16),rgba(0,0,0,.45));
+--line:light-dark(rgba(90,70,140,.14),rgba(255,255,255,.12));--gold:light-dark(#e0912a,#ffc965);--mint:#2fbf8f;--q:light-dark(#b9741b,#ffcf7a);
+--a1:light-dark(#ffb3d1,#5b2a6e);--a2:light-dark(#c3b5ff,#2c2a7a);--a3:light-dark(#a3ecef,#0f4f66);--a4:light-dark(#ffd8b5,#6a3a2e);--base:light-dark(#fbf6ff,#140f26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--base)}
+body{margin:0;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;transform:translateZ(0);pointer-events:none;background:radial-gradient(40vw 40vw at 8% 6%,var(--a1),transparent 70%),radial-gradient(45vw 45vw at 95% 12%,var(--a3),transparent 70%),radial-gradient(50vw 50vw at 80% 85%,var(--a2),transparent 70%),radial-gradient(45vw 45vw at 5% 90%,var(--a4),transparent 70%),var(--base)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.glass{background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--shine),inset 0 -1px 0 rgba(255,255,255,.08),0 14px 40px var(--shadow)}
+h1{font:800 clamp(32px,5vw,48px)/1.05 Nunito,sans-serif;margin:0 0 8px;text-wrap:balance}
+.lead{color:var(--soft);margin:0 0 20px;max-width:62ch}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.chip{background:light-dark(rgba(255,255,255,.7),rgba(50,40,85,.75));color:var(--ink);border-radius:999px;padding:10px 18px;font:700 15px Nunito,sans-serif;min-height:44px;cursor:pointer;transition:transform .2s}
+.chip[aria-pressed=true]{background:linear-gradient(135deg,#ff8fc0,#9b8cff 55%,#5fd6e0);color:#fff;border-color:rgba(255,255,255,.6)}
+.chip:active{transform:scale(.96)}
+.chip:focus-visible,.seen:focus-visible,.seal:focus-visible{outline:3px solid #9b8cff;outline-offset:3px}
+.legend{font-size:14px;color:var(--soft);margin:12px 0 0}
+.list{display:grid;gap:20px}
+.act{-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);content-visibility:auto;contain-intrinsic-size:auto 420px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(14px,3vw,28px);border-radius:30px;padding:clamp(16px,3vw,26px)}
+.sealL{display:grid;gap:8px;justify-items:center;align-content:start;color:var(--ink);font:700 13px Nunito,sans-serif}
+.seal{border:0;cursor:pointer}
+.seal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic{color:var(--ink);text-decoration:none}
+.add{font-size:12px;color:var(--soft);text-align:center;max-width:9em;line-height:1.3}
+.rm{border:0;background:none;color:var(--soft);font:700 12px Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:4px;min-height:32px}
+.seal{position:relative;overflow:hidden;width:clamp(84px,14vw,124px);aspect-ratio:1;border-radius:32%;display:grid;place-items:center;text-align:center;color:#fff;font:900 clamp(20px,3.4vw,30px)/1.05 "Noto Serif SC",serif;padding:8px;writing-mode:vertical-rl;letter-spacing:.06em;text-shadow:0 1px 6px rgba(0,0,0,.25);
+background:linear-gradient(145deg,hsl(var(--h) 95% 72%),hsl(calc(var(--h) + 45) 85% 60%));box-shadow:inset 0 2px 2px rgba(255,255,255,.7),inset 0 -8px 18px rgba(0,0,0,.12),0 10px 24px hsl(var(--h) 70% 50% / .35)}
+.seal::after{content:"";position:absolute;inset:6% 12% auto 12%;height:38%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,0));pointer-events:none}
+.seal.k{writing-mode:horizontal-tb;font-size:clamp(17px,2.6vw,24px)}
+.pic{background:light-dark(rgba(255,255,255,.7),rgba(50,40,85,.75));display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 14px;min-height:40px;white-space:nowrap}
+.pic svg{width:16px;height:16px}
+.name{font:800 clamp(22px,3vw,30px)/1.1 Nunito,sans-serif;margin:0}
+.meta{color:var(--soft);font-size:14px;margin:2px 0 10px}
+h3{font:800 13px Nunito,sans-serif;color:hsl(var(--h) 60% 50%);margin:14px 0 4px}
+:root[data-theme=dark] h3{color:hsl(var(--h) 85% 75%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) h3{color:hsl(var(--h) 85% 75%)}}
+.s{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.stars{color:var(--gold);font-size:15px;white-space:nowrap;width:3.6em}
+.t{font-weight:800}.t small{font-weight:600;color:var(--soft)}
+.d{grid-column:2/4;color:var(--soft);font-size:14px}
+.end{white-space:nowrap;font-size:13px;font-weight:800}
+.ok{color:var(--mint)}.q{color:var(--q)}
+.seen{border:1px solid var(--edge);background:light-dark(rgba(255,255,255,.6),rgba(50,40,85,.6));color:var(--soft);border-radius:999px;padding:6px 14px;font:700 13px Nunito,sans-serif;min-height:36px;cursor:pointer;white-space:nowrap}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.fiche{display:inline-flex;align-items:center;border:1px solid var(--edge);background:light-dark(rgba(255,255,255,.6),rgba(50,40,85,.6));color:hsl(var(--h) 60% 45%);border-radius:999px;padding:6px 14px;font:800 13px Nunito,sans-serif;min-height:36px;text-decoration:none;white-space:nowrap}
+:root[data-theme=dark] .fiche{color:hsl(var(--h) 85% 75%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fiche{color:hsl(var(--h) 85% 75%)}}
+.fiche:focus-visible{outline:3px solid #9b8cff;outline-offset:3px}
+.seen.on{background:linear-gradient(135deg,#43d9a3,#2fb6c9);border-color:rgba(255,255,255,.6);color:#fff}
+.up{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:8px 0;border-top:1px dashed var(--line);font-size:15px}
+.up b{color:hsl(var(--h) 65% 52%)}
+.none{color:var(--soft);font-size:14px;padding:6px 0}
+.foot{color:var(--soft);font-size:13px}
+@media(max-width:600px){.act{grid-template-columns:1fr}.seal{width:92px}.sealL{grid-template-columns:auto auto;justify-content:start;align-items:center;justify-items:start}.s{grid-template-columns:auto minmax(0,1fr)}.s .acts{grid-column:2;justify-content:flex-start}.d{grid-column:2}}
+@media(prefers-reduced-motion:no-preference){body:not(.ready) .act{animation:in .6s cubic-bezier(.2,.8,.2,1) both}@keyframes in{from{opacity:0;transform:translateY(10px) scale(.99)}}}
+</style>
+</head>
+<body>
+<header class="band">
+<h1>Mes actrices et leurs dramas</h1>
+<p class="lead">Dramas historiques avec romance, classés selon vos critères. Touchez la pastille pour y mettre votre propre photo de l'actrice, ou « Photos » pour en chercher. Touchez « Fiche » pour l'affiche, la bande-annonce et où regarder. Touchez « Vu » pour cocher ou décocher une série : vos choix restent enregistrés sur cet appareil.</p>
+<div class="tools" role="group" aria-label="Filtres">
+<button class="chip glass" id="fHide" aria-pressed="false">Masquer les séries vues</button>
+<button class="chip glass" id="fTop" aria-pressed="false">Seulement ★★★</button>
+<button class="chip glass" id="fUp" aria-pressed="true">Afficher les séries à venir</button>
+</div>
+<p class="legend">★★★ historique, romance centrale, fin heureuse confirmée, actrice en rôle principal · ★★ un critère incertain (fin non vérifiée, univers fantasy…) · ★ romance secondaire ou second rôle</p>
+</header>
+<input type="file" id="pick" accept="image/*" hidden>
+<main class="band list" id="list" style="padding-top:0"></main>
+<footer class="band foot">Informations vérifiées le 30 novembre 2026. Les dates des séries à venir sont provisoires.</footer>
+<script>
+{
+const A=[
+{n:"Meng Ziyi",cn:"孟子义",o:"Chine · votre préférée",s:[
+[3,"Blossom","九重紫 · 2024","Dou Zhao renaît dans sa jeunesse et réécrit son destin avec Song Mo.","ok",1],
+[3,"Tigers Sniff the Rose","尚公主 · 2026","Une princesse et un lettré de condition modeste, entre intrigues de cour et amour.","ok",1],
+[3,"Blossoms of Power","百花杀 · 2026","Une princesse survivante s'allie au prince héritier pour maîtriser la cour.","ok",1],
+[2,"The Princess's Gambit","2025","Romance de cour.","q",1],
+[1,"Ever Night","将夜 · 2018","Rôle marquant de guerrière, mais la grande romance concerne d'autres personnages. Univers fantasy.","q",0],
+[1,"Immortal Samsara","沉香如屑 · 2022","Romance fantasy ; elle n'est pas l'héroïne principale.","q",0]],
+u:[["Juin 2027 (provisoire)","Empress Reborn (将门独后), avec Dylan Wang : impératrice déchue qui renaît et se venge. Tournage terminé, bande-annonce sortie."],
+["Date inconnue","一手摘星一手捶地 (Mango TV) : princesse régente amnésique, intrigues de cour sur un ton humoristique."],
+["Date inconnue","Beautiful Lantern Festival (上元锦绣) : romance historique tournée en 2022."],
+["Date inconnue","The Great Pei (了不起的裴千户), avec Gao Hanyu : enquête historique et action."]]},
+{n:"Gulnazar",cn:"古力娜扎",o:"Chine",s:[
+[3,"Glory","玉茗茶骨 · 2025-2026","La fille du « Roi du thé » sauve un magistrat déchu ; enquête, affaires et romance.","ok",1],
+[2,"Weaving a Tale of Love","风起霓裳 · 2021","Sous les Tang, une couturière de talent et le jeune lettré Pei Xingjian. Il existe une saison 2.","q",0],
+[1,"The Journey of Legend","2025","Wuxia (aventure et arts martiaux) avec Cheng Yi ; la romance y est moins centrale.","q",0]],
+u:[["Fin 2026 (annoncé)","Drama avec Ou Hao, Feng Shaofeng et Jiang Shuying ; titre et date à confirmer."],
+["Date inconnue","Live in This Moment (此刻的生活) : série moderne."]]},
+{n:"Song Zuer",cn:"宋祖儿",o:"Chine",s:[
+[3,"The Prisoner of Beauty","折腰 · 2025","Un mariage politique entre ennemis qui devient un grand amour.","ok",0]],u:[]},
+{n:"Chen Duling",cn:"陈都灵",o:"Chine",s:[
+[2,"Ashes to Crown","翘楚 · 2026","Trahie et tuée, la fille d'un général renaît la veille de ses noces. Fin victorieuse ; le héros est bien vivant à la fin.","q",0],
+[1,"Veil of Shadows","月鳞绮纪 · 2026","Fantasy avec Ju Jingyi ; romance partagée entre plusieurs couples.","q",1]],
+u:[["Date inconnue","剑来, avec Wu Lei : elle y joue « la plus belle femme du monde »."],
+["Date inconnue","Kiss in the Wind, avec Yang Yang : romance moderne."]]},
+{n:"Bai Lu",cn:"白鹿",o:"Chine",s:[
+[3,"Story of Kunning Palace","宁安如梦 · 2023","Intrigues de cour, renaissance et romance passionnée avec Zhang Linghe.","ok",0],
+[2,"The First Jasmine","莫离 · 2026","Mariage arrangé avec un prince infirme, vengeance et complots.","q",1],
+[1,"唐宫奇案之青雾风鸣","2026","Enquêtes au palais des Tang ; la romance reste secondaire.","q",0]],u:[]},
+{n:"Tian Xiwei",cn:"田曦薇",o:"Chine",s:[
+[3,"Pursuit of Jade","逐玉 · 2026","Une bouchère et un noble blessé : faux mariage, vrai amour. Ils finissent mariés avec deux enfants.","ok",0]],
+u:[["Rumeur","Romance en costumes sous les Tang avec Song Weilong (non confirmée)."]]},
+{n:"Ju Jingyi",cn:"鞠婧祎",o:"Chine",s:[
+[2,"In Blossom","花间令 · 2024","Assassinée le jour de ses noces, l'héroïne revient dans un autre corps. Romance et enquêtes ; la fin laisse la porte ouverte à une suite.","q",0],
+[1,"Veil of Shadows","月鳞绮纪 · 2026","Fantasy avec Chen Duling.","q",1]],u:[]},
+{n:"Zhao Liying",cn:"赵丽颖",o:"Chine",s:[
+[3,"The Story of Ming Lan","知否知否应是绿肥红瘦 · 2018","Une fille délaissée d'une grande famille gagne sa place et son bonheur. Un classique.","ok",0]],u:[]},
+{n:"Zhao Lusi",cn:"赵露思",o:"Chine",s:[
+[3,"Love Like the Galaxy","星汉灿烂 · 2022","Une jeune fille délaissée et un général redouté ; grande romance en deux parties.","ok",0]],u:[]},
+{n:"Kim Yoo-jung",cn:"김유정",k:1,o:"Corée",s:[
+[3,"Love in the Moonlight","구르미 그린 달빛 · 2016","Une jeune femme déguisée en eunuque et le prince héritier de Joseon.","ok",0]],u:[]},
+{n:"Han Ga-in",cn:"한가인",k:1,o:"Corée",s:[
+[3,"Moon Embracing the Sun","해를 품은 달 · 2012","Un roi et la fiancée qu'on lui a arrachée, devenue chamane sans mémoire.","ok",0]],u:[]},
+{n:"Go Youn-jung",cn:"고윤정",k:1,o:"Corée",s:[
+[2,"Alchemy of Souls, partie 2","환혼: 빛과 그림자 · 2022-2023","Elle reprend le rôle de l'héroïne dans la 2e partie. Fantasy dans un décor historique ; la romance se termine bien.","ok",1]],u:[["Date inconnue","Nambeol : film historique d'action avec Lee Byung-hun (un film, pas une série ; elle y a le premier rôle féminin)."]]},
+{n:"Jung So-min",cn:"정소민",k:1,o:"Corée",s:[
+[2,"Alchemy of Souls, partie 1","환혼 · 2022","Une tueuse d'élite prisonnière d'un corps fragile devient la servante et l'élève d'un jeune noble. La partie 1 finit sur un drame ; l'histoire du couple se conclut bien dans la partie 2, où Go Youn-jung reprend le rôle.","ok",1]],u:[["2027 (prévu)","The First Seventeenth (해오름달 열이레), avec Kim Yo-han : drama historique de renaissance, vengeance et romance. Son retour au sageuk."]]},
+{n:"Im Yoon-ah",cn:"임윤아",k:1,o:"Corée",s:[
+[2,"Bon Appétit, Your Majesty","2025","Une cheffe d'aujourd'hui projetée à l'époque Joseon, face à un roi tyran.","ok",0]],u:[]}
+];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let seen={};try{seen=JSON.parse(localStorage.getItem("dramas-vus")||"{}")}catch(e){}
+const key=(a,s)=>a.n+"|"+s[1];
+const isSeen=(a,s)=>key(a,s) in seen?seen[key(a,s)]:!!s[5];
+const st={hide:false,top:false,up:true};
+let P={};let db=null;
+function openDB(){return new Promise(r=>{try{const q=indexedDB.open("dramas",1);q.onupgradeneeded=()=>q.result.createObjectStore("photos");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+function saveP(n,v){try{if(db){const t=db.transaction("photos","readwrite").objectStore("photos");v?t.put(v,n):t.delete(n)}else{localStorage.setItem("dramas-photos",JSON.stringify(P))}}catch(e){}}
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const S=360,c=document.createElement("canvas");const s=Math.min(im.width,im.height);c.width=c.height=S;c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,S,S);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.85))};im.onerror=rej;im.src=u})}
+let target=null;const pick=document.getElementById("pick");
+const list=document.getElementById("list");
+function render(){
+list.innerHTML=A.map((a,i)=>{
+let ss=a.s.slice().sort((x,y)=>y[0]-x[0]||(isSeen(a,x)-isSeen(a,y)));
+ss=ss.filter(s=>!(st.hide&&isSeen(a,s))&&!(st.top&&s[0]<3));
+const rows=ss.map(s=>{const v=isSeen(a,s);return `<div class="s"><span class="stars" aria-label="${s[0]} étoiles">${"★".repeat(s[0])}${"☆".repeat(3-s[0])}</span><div class="t">${esc(s[1])} <small>${esc(s[2])}</small></div><div class="acts"><a class="fiche" href="https://www.google.com/search?q=${encodeURIComponent(s[1]+" "+s[2].split(" · ")[0]+" drama")}" target="_blank" rel="noopener" aria-label="Fiche de ${esc(s[1])} ">Fiche</a><button class="seen${v?" on":""}" data-k="${esc(key(a,s))}" data-d="${v?1:0}" aria-pressed="${v}">${v?"✓ Vu":"Pas vu"}</button></div><div class="d">${esc(s[3])} <span class="end ${s[4]}">${s[4]=="ok"?"Fin heureuse ✓":"Fin à vérifier"}</span></div></div>`}).join("")||`<p class="none">Aucune série avec ces filtres.</p>`;
+const ups=st.up?`<h3>À venir</h3>`+(a.u.length?a.u.map(u=>`<div class="up"><b>${esc(u[0])}</b><span>${esc(u[1])}</span></div>`).join(""):`<p class="none">Rien d'annoncé pour l'instant.</p>`):"";
+return `<article class="act glass" style="--h:${(i*47+330)%360};animation-delay:${i*40}ms"><div class="sealL"><button class="seal${a.k&&!P[a.n]?" k":""}" data-n="${esc(a.n)}" aria-label="${P[a.n]?"Changer":"Ajouter"} la photo de ${esc(a.n)}">${P[a.n]?`<img src="${esc(P[a.n])}" alt="">`:esc(a.cn)}</button><div style="display:grid;gap:4px;justify-items:center">${P[a.n]?`<button class="rm" data-rm="${esc(a.n)}">Retirer la photo</button>`:`<span class="add">Touchez pour ajouter votre photo</span>`}<a class="pic glass" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(a.cn+" "+a.n)}" target="_blank" rel="noopener" aria-label="Voir des photos de ${esc(a.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photos</a></div></div><div><h2 class="name">${esc(a.n)}</h2><p class="meta">${esc(a.o)}</p><h3>Séries</h3>${rows}${ups}</div></article>`}).join("");
+}
+list.addEventListener("click",e=>{const sb=e.target.closest(".seal");if(sb){target=sb.dataset.n;pick.value="";pick.click();return}
+const rb=e.target.closest(".rm");if(rb){delete P[rb.dataset.rm];saveP(rb.dataset.rm,null);render();return}
+const b=e.target.closest(".seen");if(!b)return;const v=b.dataset.d!=="1";seen[b.dataset.k]=v;try{localStorage.setItem("dramas-vus",JSON.stringify(seen))}catch(err){}
+if(st.hide){render();return}
+b.dataset.d=v?1:0;b.classList.toggle("on",v);b.setAttribute("aria-pressed",v);b.textContent=v?"✓ Vu":"Pas vu"});
+const tog=(id,k)=>{const b=document.getElementById(id);b.addEventListener("click",()=>{st[k]=!st[k];b.setAttribute("aria-pressed",st[k]);render()})};
+tog("fHide","hide");tog("fTop","top");tog("fUp","up");
+pick.addEventListener("change",async()=>{const f=pick.files&&pick.files[0];if(!f||!target)return;try{const d=await shrink(f);P[target]=d;saveP(target,d);render()}catch(e){}});
+render();
+openDB().then(async d=>{db=d;try{if(db){const t=db.transaction("photos").objectStore("photos");const ks=await new Promise(r=>{const q=t.getAllKeys();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});const vs=await new Promise(r=>{const q=db.transaction("photos").objectStore("photos").getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});ks.forEach((k,i)=>P[k]=vs[i])}else{P=JSON.parse(localStorage.getItem("dramas-photos")||"{}")}}catch(e){}if(Object.keys(P).length)render()});
+requestAnimationFrame(()=>setTimeout(()=>document.body.classList.add("ready"),1200));
+}
+</script>
+</body>
+</html>
