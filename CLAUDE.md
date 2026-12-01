@@ -29,3 +29,13 @@ Radar Alerte (`android/`, `rust/`, workflow `build-apk.yml`) a été créée par
 m'appartient pas. Elle garde **sa propre clé** (secrets `KEYSTORE_B64` / `KEYSTORE_PASSWORD`,
 alias `radaralerte`). Ne pas la modifier ni changer sa signature sans demande explicite.
 
+
+## Accès au PC : vérifier à chaque échange
+
+Au début de chaque session, puis à chaque nouveau message de l'utilisateur, vérifier tout de
+suite si le PC est accessible (`list_computer_folders`) et le lui dire en une ligne.
+État au 1er décembre 2026 : le PC « PC-BUREAU » partage le dossier
+`C:\Users\Talken\Documents\Claude Code` dans Remote Control, mais il le refuse aux sessions
+cloud (« not_available », sans raison donnée ; probablement la version Windows de l'appli
+Claude, sur le canal « Latest »). Dès qu'il apparaît dans `folders`, demander l'accès avec
+`request_computer_folder`.
