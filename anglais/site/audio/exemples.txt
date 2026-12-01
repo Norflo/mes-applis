@@ -59,6 +59,7 @@ ex-i-need-to-get-going	It's getting late, I need to get going.
 ex-i-was-mistaken	I thought the shop was open, but I was mistaken.
 ex-i-ve-been-wronged	I want justice: I've been wronged!
 ex-idle	He hates being idle; he always needs something to do.
+ex-insight	The myth offers insights into the ancient civilization.
 ex-it-can-t-be-helped	The train is cancelled, but it can't be helped.
 ex-itch	These mosquito bites really itch.
 ex-lame	That's a pretty lame excuse.
