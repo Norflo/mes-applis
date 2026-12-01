@@ -31,18 +31,18 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      # Même clé que l'appli d'anglais : les mises à jour s'installent par-dessus sans perdre
-      # les photos ni les séries cochées. Sans les secrets, clé de debug (à éviter).
-      - name: Clé de signature
+      # Clé commune à toutes les applis (voir CLAUDE.md) : les mises à jour s'installent
+      # par-dessus sans perdre les photos ni les séries cochées.
+      - name: Clé de signature commune (secrets ANGLAIS_KEYSTORE_B64 et ANGLAIS_KEYSTORE_PASSWORD)
         env:
           KEYSTORE_B64: ${{ secrets.ANGLAIS_KEYSTORE_B64 }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/app.jks"
-            echo "APP_KEYSTORE=$RUNNER_TEMP/app.jks" >> "$GITHUB_ENV"
-          else
-            echo "::warning::Secrets ANGLAIS_KEYSTORE_* absents : APK signé avec une clé de debug."
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Secrets ANGLAIS_KEYSTORE_B64 et ANGLAIS_KEYSTORE_PASSWORD manquants."
+            exit 1
           fi
+          echo "$KEYSTORE_B64" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/app.jks"
+          echo "APP_KEYSTORE=$RUNNER_TEMP/app.jks" >> "$GITHUB_ENV"
 
       - name: Compilation de l'APK
         working-directory: dramas/android

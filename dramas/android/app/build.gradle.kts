@@ -2,7 +2,7 @@ plugins {
     id("com.android.application")
 }
 
-// Même clé de signature que l'appli d'anglais (secrets ANGLAIS_KEYSTORE_*) : chaque nouvelle
+// Clé commune à toutes les applis (voir CLAUDE.md, secrets ANGLAIS_KEYSTORE_*) : chaque nouvelle
 // version s'installe par-dessus l'ancienne sans perdre les photos ni les séries cochées.
 val appKeystore: String? = System.getenv("APP_KEYSTORE")
 
