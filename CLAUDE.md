@@ -2,8 +2,8 @@
 
 ## Signature des applis Android : une seule clé pour toutes
 
-Toutes les applis Android de ce dépôt (Révisions d'anglais, Mes dramas, et toute appli
-créée plus tard) sont signées avec **la même clé .jks** :
+Mes applis Android (Révisions d'anglais, Mes dramas, et **toute appli que Claude créera
+désormais**) sont signées avec **la même clé .jks**, la « clé commune » :
 
 - secrets GitHub : `ANGLAIS_KEYSTORE_B64` (le fichier .jks en base64) et
   `ANGLAIS_KEYSTORE_PASSWORD` (mot de passe du fichier et de la clé) ;
@@ -18,4 +18,10 @@ Pour une nouvelle appli, reprendre le modèle de `dramas/` :
 
 Ne jamais créer une nouvelle clé ni changer de clé pour une appli déjà publiée.
 
-Exception : Radar Alerte (`android/`) garde sa propre clé (`KEYSTORE_B64`), déjà installée.
+Ne jamais signer avec la clé commune une appli qui ne m'appartient pas.
+
+## Radar Alerte : appli de mon fils
+
+Radar Alerte (`android/`, `rust/`, workflow `build-apk.yml`) a été créée par mon fils et ne
+m'appartient pas. Elle garde **sa propre clé** (secrets `KEYSTORE_B64` / `KEYSTORE_PASSWORD`,
+alias `radaralerte`). Ne pas la modifier ni changer sa signature sans demande explicite.
