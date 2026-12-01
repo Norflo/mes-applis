@@ -4,9 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mes actrices et dramas</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
+/* Polices incluses dans l'appli (marche hors connexion). Les caractères chinois et coréens sont
+   réduits aux noms des actrices : pour une nouvelle actrice, refaire ces deux fichiers. */
+@font-face{font-family:Nunito;font-weight:400 800;font-display:swap;src:url(fonts/nunito-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:Nunito;font-weight:400 800;font-display:swap;src:url(fonts/nunito-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Seal CJK";font-weight:900;font-display:swap;src:url(fonts/noto-serif-sc-900.woff2) format("woff2")}
+@font-face{font-family:"Seal CJK";font-weight:900;font-display:swap;src:url(fonts/noto-serif-kr-900.woff2) format("woff2");unicode-range:U+AC00-D7A3}
 /* VOICE: joyeux, doux, comme un album photo pastel
    IDEA: des bulles de verre liquide qui flottent sur une aurore de couleurs
    PICTURE: une pastille de verre colorée par actrice, avec son nom en caractères
@@ -33,6 +37,19 @@ h1{font:800 clamp(32px,5vw,48px)/1.05 Nunito,sans-serif;margin:0 0 8px;text-wrap
 .chip:active{transform:scale(.96)}
 .chip:focus-visible,.seen:focus-visible,.seal:focus-visible{outline:3px solid #9b8cff;outline-offset:3px}
 .legend{font-size:14px;color:var(--soft);margin:12px 0 0}
+.sum{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 16px;font-weight:700}
+.bar{flex:1 1 180px;max-width:320px;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ff8fc0,#9b8cff,#5fd6e0);transition:width .4s}
+.find{display:flex;align-items:center;gap:8px;border-radius:999px;padding:0 16px;min-height:48px;margin-bottom:12px;max-width:520px}
+.find svg{width:18px;height:18px;flex:none;color:var(--soft)}
+.find input{flex:1;border:0;background:none;color:var(--ink);font:600 16px Nunito,sans-serif;min-height:46px;outline:none}
+.find input::placeholder{color:var(--soft)}
+.find:focus-within{outline:3px solid #9b8cff;outline-offset:2px}
+.info{grid-column:2/4;display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px}
+.info span{border-radius:999px;padding:1px 10px;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.08));border:1px solid var(--line);color:var(--soft);font-weight:700}
+.count{display:inline-block;margin-left:8px;font:800 13px Nunito,sans-serif;color:var(--soft);vertical-align:middle;white-space:nowrap}
+.count.all{color:var(--mint)}
+mark{background:light-dark(#ffe58f,#6b5a00);color:inherit;border-radius:3px;padding:0 1px}
 .list{display:grid;gap:20px}
 .act{-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);content-visibility:auto;contain-intrinsic-size:auto 420px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(14px,3vw,28px);border-radius:30px;padding:clamp(16px,3vw,26px)}
 .sealL{display:grid;gap:8px;justify-items:center;align-content:start;color:var(--ink);font:700 13px Nunito,sans-serif}
@@ -41,7 +58,7 @@ h1{font:800 clamp(32px,5vw,48px)/1.05 Nunito,sans-serif;margin:0 0 8px;text-wrap
 .pic{color:var(--ink);text-decoration:none}
 .add{font-size:12px;color:var(--soft);text-align:center;max-width:9em;line-height:1.3}
 .rm{border:0;background:none;color:var(--soft);font:700 12px Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:4px;min-height:32px}
-.seal{position:relative;overflow:hidden;width:clamp(84px,14vw,124px);aspect-ratio:1;border-radius:32%;display:grid;place-items:center;text-align:center;color:#fff;font:900 clamp(20px,3.4vw,30px)/1.05 "Noto Serif SC",serif;padding:8px;writing-mode:vertical-rl;letter-spacing:.06em;text-shadow:0 1px 6px rgba(0,0,0,.25);
+.seal{position:relative;overflow:hidden;width:clamp(84px,14vw,124px);aspect-ratio:1;border-radius:32%;display:grid;place-items:center;text-align:center;color:#fff;font:900 clamp(20px,3.4vw,30px)/1.05 "Seal CJK","Noto Serif SC",serif;padding:8px;writing-mode:vertical-rl;letter-spacing:.06em;text-shadow:0 1px 6px rgba(0,0,0,.25);
 background:linear-gradient(145deg,hsl(var(--h) 95% 72%),hsl(calc(var(--h) + 45) 85% 60%));box-shadow:inset 0 2px 2px rgba(255,255,255,.7),inset 0 -8px 18px rgba(0,0,0,.12),0 10px 24px hsl(var(--h) 70% 50% / .35)}
 .seal::after{content:"";position:absolute;inset:6% 12% auto 12%;height:38%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,0));pointer-events:none}
 .seal.k{writing-mode:horizontal-tb;font-size:clamp(17px,2.6vw,24px)}
@@ -84,14 +101,16 @@ h3{font:800 13px Nunito,sans-serif;color:hsl(var(--h) 60% 50%);margin:14px 0 4px
 .edb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .edb button{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:10px 18px;font:800 15px Nunito,sans-serif;min-height:44px;cursor:pointer}
 .edb .go{background:linear-gradient(135deg,#ff8fc0,#9b8cff 55%,#5fd6e0);border-color:rgba(255,255,255,.7)}
-@media(max-width:600px){.act{grid-template-columns:1fr}.seal{width:92px}.sealL{grid-template-columns:auto auto;justify-content:start;align-items:center;justify-items:start}.s{grid-template-columns:auto minmax(0,1fr)}.s .acts{grid-column:2;justify-content:flex-start}.d{grid-column:2}}
+@media(max-width:600px){.chip{padding:8px 14px;font-size:14px;min-height:40px}.tools{gap:8px}.info{grid-column:2}.act{grid-template-columns:1fr}.seal{width:92px}.sealL{grid-template-columns:auto auto;justify-content:start;align-items:center;justify-items:start}.s{grid-template-columns:auto minmax(0,1fr)}.s .acts{grid-column:2;justify-content:flex-start}.d{grid-column:2}}
 @media(prefers-reduced-motion:no-preference){body:not(.ready) .act{animation:in .6s cubic-bezier(.2,.8,.2,1) both}@keyframes in{from{opacity:0;transform:translateY(10px) scale(.99)}}}
 </style>
 </head>
 <body>
 <header class="band">
 <h1>Mes actrices et leurs dramas</h1>
-<p class="lead">Dramas historiques avec romance, classés selon vos critères. Touchez la pastille pour y mettre votre propre photo de l'actrice (le visage est centré tout seul, et vous pouvez ajuster du doigt), ou « Photos » pour en chercher. Touchez « Fiche » pour l'affiche, la bande-annonce et où regarder. Touchez « Vu » pour cocher ou décocher une série : vos choix restent enregistrés sur cet appareil.</p>
+<p class="lead">Dramas historiques avec romance, classés selon vos critères. Touchez une pastille pour y mettre une photo, « Fiche » pour la bande-annonce et où regarder, « Vu » pour cocher une série. Tout reste enregistré sur ce téléphone.</p>
+<div class="sum" id="sum" aria-live="polite"></div>
+<label class="find glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Actrice, série, partenaire…" aria-label="Chercher" autocomplete="off"></label>
 <div class="tools" role="group" aria-label="Filtres">
 <button class="chip glass" id="fHide" aria-pressed="false">Masquer les séries vues</button>
 <button class="chip glass" id="fTop" aria-pressed="false">Seulement ★★★</button>
@@ -116,9 +135,9 @@ const A=[
 [3,"Blossom","九重紫 · 2024","Dou Zhao renaît dans sa jeunesse et réécrit son destin avec Song Mo.","ok",1],
 [3,"Tigers Sniff the Rose","尚公主 · 2026","Une princesse et un lettré de condition modeste, entre intrigues de cour et amour.","ok",1],
 [3,"Blossoms of Power","百花杀 · 2026","Une princesse survivante s'allie au prince héritier pour maîtriser la cour.","ok",1],
-[2,"The Princess's Gambit","2025","Romance de cour.","q",1],
+[2,"The Princess's Gambit","桃花映江山 · 2025","Une princesse déchue est mariée de force à un Premier ministre corrompu ; ils se découvrent un but commun.","q",1],
 [1,"Ever Night","将夜 · 2018","Rôle marquant de guerrière, mais la grande romance concerne d'autres personnages. Univers fantasy.","q",0],
-[1,"Immortal Samsara","沉香如屑 · 2022","Romance fantasy ; elle n'est pas l'héroïne principale.","q",0]],
+[1,"Immortal Samsara","沉香如屑 · 2022","Romance fantasy ; elle y joue Zhi Xi, la grande sœur de l'héroïne.","q",0]],
 u:[["Juin 2027 (provisoire)","Empress Reborn (将门独后), avec Dylan Wang : impératrice déchue qui renaît et se venge. Tournage terminé, bande-annonce sortie."],
 ["Date inconnue","一手摘星一手捶地 (Mango TV) : princesse régente amnésique, intrigues de cour sur un ton humoristique."],
 ["Date inconnue","Beautiful Lantern Festival (上元锦绣) : romance historique tournée en 2022."],
@@ -161,11 +180,42 @@ u:[["Rumeur","Romance en costumes sous les Tang avec Song Weilong (non confirmé
 {n:"Im Yoon-ah",cn:"임윤아",k:1,o:"Corée",s:[
 [2,"Bon Appétit, Your Majesty","2025","Une cheffe d'aujourd'hui projetée à l'époque Joseon, face à un roi tyran.","ok",0]],u:[]}
 ];
+// Infos par série (vérifiées le 1er décembre 2026) : [partenaire principal, épisodes, où regarder]
+const I={
+"Blossom":["Li Yunrui",34,"WeTV / Tencent Video"],
+"Tigers Sniff the Rose":["Li Yunrui",40,"WeTV / Tencent Video, Viki"],
+"Blossoms of Power":["He Yu",36,"WeTV / Tencent Video"],
+"The Princess's Gambit":["Liu Xueyi",36,"WeTV, Netflix, Viki"],
+"Immortal Samsara":["Yang Zi et Cheng Yi (couple principal)",59,"Youku, Netflix, Viki"],
+"Glory":["Neo Hou",36,"iQIYI, MGTV, Viki"],
+"Weaving a Tale of Love":["Timmy Xu",40,"Viki"],
+"The Journey of Legend":["Cheng Yi",40,"iQIYI, Viki"],
+"The Prisoner of Beauty":["Liu Yuning",36,"Netflix, Viki"],
+"Ashes to Crown":["Zhou Yiran",24,"Youku, Netflix"],
+"Veil of Shadows":["Joseph Zeng",29,"Netflix"],
+"Story of Kunning Palace":["Zhang Linghe",38,"iQIYI, WeTV"],
+"The First Jasmine":["Cheng Lei",40,"WeTV / Tencent Video"],
+"唐宫奇案之青雾风鸣":["Wang Xingyue",34,"Youku, Netflix"],
+"Pursuit of Jade":["Zhang Linghe",40,"iQIYI, Netflix"],
+"In Blossom":["Liu Xueyi",32,"Youku, Netflix, Viki"],
+"The Story of Ming Lan":["Feng Shaofeng",73,"Tencent Video, Viki"],
+"Love Like the Galaxy":["Leo Wu",56,"WeTV / Tencent Video"],
+"Love in the Moonlight":["Park Bo-gum",18,"KBS2"],
+"Moon Embracing the Sun":["Kim Soo-hyun",20,"MBC"],
+"Alchemy of Souls, partie 1":["Lee Jae-wook",20,"Netflix"],
+"Alchemy of Souls, partie 2":["Lee Jae-wook",10,"Netflix"],
+"Bon Appétit, Your Majesty":["Lee Chae-min",0,"Netflix"]};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let seen={};try{seen=JSON.parse(localStorage.getItem("dramas-vus")||"{}")}catch(e){}
 const key=(a,s)=>a.n+"|"+s[1];
 const isSeen=(a,s)=>key(a,s) in seen?seen[key(a,s)]:!!s[5];
 const st={hide:false,top:false,up:true};
+try{Object.assign(st,JSON.parse(localStorage.getItem("dramas-filtres")||"{}"))}catch(e){}
+const saveSt=()=>{try{localStorage.setItem("dramas-filtres",JSON.stringify({hide:st.hide,top:st.top,up:st.up}))}catch(e){}};
+const norm=v=>String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+let Q="";
+// Surligne la recherche dans un texte déjà échappé côté appelant
+const hl=v=>{const t=esc(v);if(!Q)return t;const n=norm(v),i=n.indexOf(Q);if(i<0||n.length!==String(v).length)return t;const a=String(v);return esc(a.slice(0,i))+"<mark>"+esc(a.slice(i,i+Q.length))+"</mark>"+esc(a.slice(i+Q.length))};
 let P={};let db=null;
 // Base « dramas » : « photos » = image de la pastille ; « orig » = photo d'origine + cadrage (pour recadrer sans la remettre).
 // La version 2 ajoute « orig » sans toucher aux photos déjà enregistrées.
@@ -216,19 +266,30 @@ document.getElementById("edOk").addEventListener("click",async()=>{if(!E)return;
 let target=null;const pick=document.getElementById("pick");
 const list=document.getElementById("list");
 function render(){
-list.innerHTML=A.map((a,i)=>{
+let tot=0,vus=0;A.forEach(a=>a.s.forEach(s=>{tot++;if(isSeen(a,s))vus++}));
+document.getElementById("sum").innerHTML=`<span>${vus} série${vus>1?"s":""} vue${vus>1?"s":""} sur ${tot}</span><span class="bar" role="img" aria-label="${Math.round(vus/tot*100)} %"><i style="width:${vus/tot*100}%"></i></span>`;
+const out=A.map((a,i)=>{
+const nameHit=Q&&(norm(a.n).includes(Q)||a.cn.includes(Q));
+const hit=s=>{if(!Q||nameHit)return true;const f=I[s[1]]||[];return [s[1],s[2],s[3],f[0]||"",f[2]||""].some(t=>norm(t).includes(Q))};
 let ss=a.s.slice().sort((x,y)=>y[0]-x[0]||(isSeen(a,x)-isSeen(a,y)));
-ss=ss.filter(s=>!(st.hide&&isSeen(a,s))&&!(st.top&&s[0]<3));
-const rows=ss.map(s=>{const v=isSeen(a,s);return `<div class="s"><span class="stars" aria-label="${s[0]} étoiles">${"★".repeat(s[0])}${"☆".repeat(3-s[0])}</span><div class="t">${esc(s[1])} <small>${esc(s[2])}</small></div><div class="acts"><a class="fiche" href="https://www.google.com/search?q=${encodeURIComponent(s[1]+" "+s[2].split(" · ")[0]+" drama")}" target="_blank" rel="noopener" aria-label="Fiche de ${esc(s[1])} ">Fiche</a><button class="seen${v?" on":""}" data-k="${esc(key(a,s))}" data-d="${v?1:0}" aria-pressed="${v}">${v?"✓ Vu":"Pas vu"}</button></div><div class="d">${esc(s[3])} <span class="end ${s[4]}">${s[4]=="ok"?"Fin heureuse ✓":"Fin à vérifier"}</span></div></div>`}).join("")||`<p class="none">Aucune série avec ces filtres.</p>`;
-const ups=st.up?`<h3>À venir</h3>`+(a.u.length?a.u.map(u=>`<div class="up"><b>${esc(u[0])}</b><span>${esc(u[1])}</span></div>`).join(""):`<p class="none">Rien d'annoncé pour l'instant.</p>`):"";
-return `<article class="act glass" style="--h:${(i*47+330)%360};animation-delay:${i*40}ms"><div class="sealL"><button class="seal${a.k&&!P[a.n]?" k":""}${P[a.n]?" ph":""}" data-n="${esc(a.n)}" aria-label="${P[a.n]?"Recadrer":"Ajouter"} la photo de ${esc(a.n)}">${P[a.n]?`<img src="${esc(P[a.n])}" alt="">`:esc(a.cn)}</button><div style="display:grid;gap:4px;justify-items:center">${P[a.n]?`<span class="add">Touchez pour recadrer</span><button class="rm" data-rm="${esc(a.n)}">Retirer la photo</button>`:`<span class="add">Touchez pour ajouter votre photo</span>`}<a class="pic glass" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(a.cn+" "+a.n)}" target="_blank" rel="noopener" aria-label="Voir des photos de ${esc(a.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photos</a></div></div><div><h2 class="name">${esc(a.n)}</h2><p class="meta">${esc(a.o)}</p><h3>Séries</h3>${rows}${ups}</div></article>`}).join("");
+ss=ss.filter(s=>!(st.hide&&isSeen(a,s))&&!(st.top&&s[0]<3)&&hit(s));
+if(Q&&!nameHit&&!ss.length)return "";
+const nv=a.s.filter(s=>isSeen(a,s)).length;
+const rows=ss.map(s=>{const v=isSeen(a,s),f=I[s[1]];
+ const info=f?`<div class="info">${f[0]?`<span>avec ${hl(f[0])}</span>`:""}${f[1]?`<span>${f[1]} épisodes</span>`:""}${f[2]?`<span>${hl(f[2])}</span>`:""}</div>`:"";
+ return `<div class="s"><span class="stars" aria-label="${s[0]} étoiles">${"★".repeat(s[0])}${"☆".repeat(3-s[0])}</span><div class="t">${hl(s[1])} <small>${esc(s[2])}</small></div><div class="acts"><a class="fiche" href="https://www.google.com/search?q=${encodeURIComponent(s[1]+" "+s[2].split(" · ")[0]+" drama")}" target="_blank" rel="noopener" aria-label="Fiche de ${esc(s[1])} ">Fiche</a><button class="seen${v?" on":""}" data-k="${esc(key(a,s))}" data-d="${v?1:0}" aria-pressed="${v}">${v?"✓ Vu":"Pas vu"}</button></div><div class="d">${esc(s[3])} <span class="end ${s[4]}">${s[4]=="ok"?"Fin heureuse ✓":"Fin à vérifier"}</span></div>${info}</div>`}).join("")||`<p class="none">Aucune série avec ces filtres.</p>`;
+const ups=st.up&&!Q?`<h3>À venir</h3>`+(a.u.length?a.u.map(u=>`<div class="up"><b>${esc(u[0])}</b><span>${esc(u[1])}</span></div>`).join(""):`<p class="none">Rien d'annoncé pour l'instant.</p>`):"";
+return `<article class="act glass" style="--h:${(i*47+330)%360};animation-delay:${i*40}ms"><div class="sealL"><button class="seal${a.k&&!P[a.n]?" k":""}${P[a.n]?" ph":""}" data-n="${esc(a.n)}" aria-label="${P[a.n]?"Recadrer":"Ajouter"} la photo de ${esc(a.n)}">${P[a.n]?`<img src="${esc(P[a.n])}" alt="">`:esc(a.cn)}</button><div style="display:grid;gap:4px;justify-items:center">${P[a.n]?`<span class="add">Touchez pour recadrer</span><button class="rm" data-rm="${esc(a.n)}">Retirer la photo</button>`:`<span class="add">Touchez pour ajouter votre photo</span>`}<a class="pic glass" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(a.cn+" "+a.n)}" target="_blank" rel="noopener" aria-label="Voir des photos de ${esc(a.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photos</a></div></div><div><h2 class="name">${hl(a.n)}<span class="count${nv===a.s.length?" all":""}">${nv}/${a.s.length} vue${nv>1?"s":""}</span></h2><p class="meta">${esc(a.o)}</p><h3>Séries</h3>${rows}${ups}</div></article>`}).join("");
+list.innerHTML=out||`<p class="none glass" style="padding:20px;border-radius:24px">Rien ne correspond à « ${esc(document.getElementById("q").value)} ».</p>`;
 }
 list.addEventListener("click",e=>{const sb=e.target.closest(".seal");if(sb){const n=sb.dataset.n;target=n;if(P[n]){getO(n).then(o=>o?openEd(n,o.img,o.c,false):openEd(n,P[n],null,false))}else{pick.value="";pick.click()}return}
 const rb=e.target.closest(".rm");if(rb){delete P[rb.dataset.rm];saveP(rb.dataset.rm,null);saveO(rb.dataset.rm,null);render();return}
 const b=e.target.closest(".seen");if(!b)return;const v=b.dataset.d!=="1";seen[b.dataset.k]=v;try{localStorage.setItem("dramas-vus",JSON.stringify(seen))}catch(err){}
-if(st.hide){render();return}
-b.dataset.d=v?1:0;b.classList.toggle("on",v);b.setAttribute("aria-pressed",v);b.textContent=v?"✓ Vu":"Pas vu"});
-const tog=(id,k)=>{const b=document.getElementById(id);b.addEventListener("click",()=>{st[k]=!st[k];b.setAttribute("aria-pressed",st[k]);render()})};
+const k=b.dataset.k;render();const nb=[...list.querySelectorAll(".seen")].find(x=>x.dataset.k===k);if(nb)nb.focus({preventScroll:true})});
+const tog=(id,k)=>{const b=document.getElementById(id);b.setAttribute("aria-pressed",st[k]);b.addEventListener("click",()=>{st[k]=!st[k];b.setAttribute("aria-pressed",st[k]);saveSt();render()})};
+let qt=0;document.getElementById("q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{Q=norm(e.target.value.trim());render()},120)});
+// Bouton « retour » d'Android : ferme d'abord le cadrage, puis efface la recherche
+window.appBack=()=>{if(E){closeEd();return true}const q=document.getElementById("q");if(q.value){q.value="";Q="";render();return true}return false};
 tog("fHide","hide");tog("fTop","top");tog("fUp","up");
 pick.addEventListener("change",async()=>{const f=pick.files&&pick.files[0];if(!f||!target)return;try{const src=await original(f);await openEd(target,src,null,true)}catch(e){}});
 render();

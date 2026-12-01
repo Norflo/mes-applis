@@ -251,6 +251,15 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onBackPressed() {
+        // Retour : la page ferme d'abord le cadrage ou efface la recherche (window.appBack()) ;
+        // sinon l'appli se ferme normalement.
+        web.evaluateJavascript("(function(){try{return !!(window.appBack&&window.appBack());}catch(e){return false;}})()", r -> {
+            if (!"true".equals(r)) super.onBackPressed();
+        });
+    }
+
+    @Override
     protected void onPause() {
         web.onPause();
         super.onPause();
