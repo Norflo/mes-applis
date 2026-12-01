@@ -3,10 +3,16 @@ package fr.mesdramas;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.PointF;
+import android.media.FaceDetector;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Message;
+import android.util.Base64;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -21,6 +27,8 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.json.JSONObject;
+
 /**
  * Appli « Mes dramas » : la page (dramas/site/index.html) est dans l'APK et marche hors connexion.
  *
@@ -28,6 +36,8 @@ import java.util.Map;
  *   photos ajoutées (IndexedDB) restent enregistrées sur le téléphone d'une ouverture à l'autre.
  * - « Touchez la pastille » ouvre la galerie / l'appareil photo (sélecteur de fichiers Android).
  * - Les liens « Photos » et « Fiche » s'ouvrent dans le navigateur du téléphone.
+ * - Le visage de la photo choisie est trouvé par le détecteur d'Android (hors connexion)
+ *   pour le centrer dans la pastille (AndroidApp.detectFace).
  */
 public class MainActivity extends Activity {
 
@@ -53,6 +63,8 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setSupportMultipleWindows(true);     // target="_blank" → onCreateWindow → navigateur
         s.setJavaScriptCanOpenWindowsAutomatically(true);
+
+        web.addJavascriptInterface(new Bridge(), "AndroidApp");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -110,6 +122,63 @@ public class MainActivity extends Activity {
 
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
             web.loadUrl(HOME);
+        }
+    }
+
+    /** Fonctions appelées par la page. */
+    class Bridge {
+        /** Cherche le visage principal ; répond par window.__face(id, json) (json vide : aucun visage). */
+        @JavascriptInterface
+        public void detectFace(final int id, final String dataUrl) {
+            new Thread(() -> {
+                String r = findFace(dataUrl);
+                runOnUiThread(() -> web.evaluateJavascript(
+                    "window.__face&&window.__face(" + id + "," + JSONObject.quote(r) + ")", null));
+            }).start();
+        }
+    }
+
+    /**
+     * Visage le plus grand de la photo : centre entre les yeux (x, y) et écart des yeux (e),
+     * en fractions de la largeur / hauteur de l'image.
+     */
+    static String findFace(String dataUrl) {
+        try {
+            byte[] b = Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), Base64.DEFAULT);
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(b, 0, b.length, o);
+            int sample = 1;
+            while (Math.max(o.outWidth, o.outHeight) / sample > 1024) sample *= 2;
+            o = new BitmapFactory.Options();
+            o.inSampleSize = sample;
+            o.inPreferredConfig = Bitmap.Config.RGB_565;     // format exigé par FaceDetector
+            Bitmap bmp = BitmapFactory.decodeByteArray(b, 0, b.length, o);
+            if (bmp == null) return "";
+            int w = bmp.getWidth() & ~1, h = bmp.getHeight();  // largeur paire exigée
+            if (w != bmp.getWidth() || bmp.getConfig() != Bitmap.Config.RGB_565) {
+                Bitmap c = Bitmap.createBitmap(w, h, Bitmap.Config.RGB_565);
+                new android.graphics.Canvas(c).drawBitmap(bmp, 0, 0, null);
+                bmp = c;
+            }
+            FaceDetector.Face[] faces = new FaceDetector.Face[5];
+            int n = new FaceDetector(w, h, faces.length).findFaces(bmp, faces);
+            FaceDetector.Face best = null;
+            for (int i = 0; i < n; i++) {
+                FaceDetector.Face f = faces[i];
+                if (f == null || f.confidence() < 0.3f) continue;
+                if (best == null || f.eyesDistance() > best.eyesDistance()) best = f;
+            }
+            if (best == null) return "";
+            PointF p = new PointF();
+            best.getMidPoint(p);
+            JSONObject j = new JSONObject();
+            j.put("x", p.x / w);
+            j.put("y", p.y / h);
+            j.put("e", best.eyesDistance() / w);
+            return j.toString();
+        } catch (Throwable t) {
+            return "";
         }
     }
 

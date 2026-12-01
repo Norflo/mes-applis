@@ -71,6 +71,19 @@ h3{font:800 13px Nunito,sans-serif;color:hsl(var(--h) 60% 50%);margin:14px 0 4px
 .up b{color:hsl(var(--h) 65% 52%)}
 .none{color:var(--soft);font-size:14px;padding:6px 0}
 .foot{color:var(--soft);font-size:13px}
+/* Écran de cadrage de la photo */
+.ed{position:fixed;inset:0;z-index:50;background:rgba(14,8,32,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;color:#fff}
+.ed.on{display:flex}
+.ed p{margin:0;text-align:center;font-weight:700;max-width:30em}
+.ed .hint{font-weight:600;font-size:14px;color:#d9d0f5;min-height:1.4em}
+.stage{position:relative;width:min(86vw,58vh,420px);aspect-ratio:1;overflow:hidden;touch-action:none;cursor:grab;border-radius:12px}
+.stage img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.hole{position:absolute;inset:8%;border-radius:32%;box-shadow:0 0 0 999px rgba(14,8,32,.62);border:2px solid rgba(255,255,255,.9);pointer-events:none}
+.zoom{width:min(86vw,420px);display:flex;align-items:center;gap:10px;font-weight:800}
+.zoom input{flex:1;accent-color:#9b8cff;min-height:36px}
+.edb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.edb button{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:10px 18px;font:800 15px Nunito,sans-serif;min-height:44px;cursor:pointer}
+.edb .go{background:linear-gradient(135deg,#ff8fc0,#9b8cff 55%,#5fd6e0);border-color:rgba(255,255,255,.7)}
 @media(max-width:600px){.act{grid-template-columns:1fr}.seal{width:92px}.sealL{grid-template-columns:auto auto;justify-content:start;align-items:center;justify-items:start}.s{grid-template-columns:auto minmax(0,1fr)}.s .acts{grid-column:2;justify-content:flex-start}.d{grid-column:2}}
 @media(prefers-reduced-motion:no-preference){body:not(.ready) .act{animation:in .6s cubic-bezier(.2,.8,.2,1) both}@keyframes in{from{opacity:0;transform:translateY(10px) scale(.99)}}}
 </style>
@@ -78,7 +91,7 @@ h3{font:800 13px Nunito,sans-serif;color:hsl(var(--h) 60% 50%);margin:14px 0 4px
 <body>
 <header class="band">
 <h1>Mes actrices et leurs dramas</h1>
-<p class="lead">Dramas historiques avec romance, classés selon vos critères. Touchez la pastille pour y mettre votre propre photo de l'actrice, ou « Photos » pour en chercher. Touchez « Fiche » pour l'affiche, la bande-annonce et où regarder. Touchez « Vu » pour cocher ou décocher une série : vos choix restent enregistrés sur cet appareil.</p>
+<p class="lead">Dramas historiques avec romance, classés selon vos critères. Touchez la pastille pour y mettre votre propre photo de l'actrice (le visage est centré tout seul, et vous pouvez ajuster du doigt), ou « Photos » pour en chercher. Touchez « Fiche » pour l'affiche, la bande-annonce et où regarder. Touchez « Vu » pour cocher ou décocher une série : vos choix restent enregistrés sur cet appareil.</p>
 <div class="tools" role="group" aria-label="Filtres">
 <button class="chip glass" id="fHide" aria-pressed="false">Masquer les séries vues</button>
 <button class="chip glass" id="fTop" aria-pressed="false">Seulement ★★★</button>
@@ -87,6 +100,13 @@ h3{font:800 13px Nunito,sans-serif;color:hsl(var(--h) 60% 50%);margin:14px 0 4px
 <p class="legend">★★★ historique, romance centrale, fin heureuse confirmée, actrice en rôle principal · ★★ un critère incertain (fin non vérifiée, univers fantasy…) · ★ romance secondaire ou second rôle</p>
 </header>
 <input type="file" id="pick" accept="image/*" hidden>
+<div class="ed" id="ed" role="dialog" aria-modal="true" aria-labelledby="edT">
+<p id="edT">Cadrez le visage dans la pastille</p>
+<div class="stage" id="stage"><img id="edImg" alt=""><div class="hole"></div></div>
+<p class="hint" id="edHint">Glissez pour déplacer, pincez pour zoomer.</p>
+<label class="zoom"><span aria-hidden="true">−</span><input type="range" id="edZoom" min="0" max="1000" value="0" aria-label="Zoom"><span aria-hidden="true">+</span></label>
+<div class="edb"><button id="edOther">Autre photo</button><button id="edNo">Annuler</button><button class="go" id="edOk">Valider</button></div>
+</div>
 <main class="band list" id="list" style="padding-top:0"></main>
 <footer class="band foot">Informations vérifiées le 30 novembre 2026. Les dates des séries à venir sont provisoires.</footer>
 <script>
@@ -147,9 +167,52 @@ const key=(a,s)=>a.n+"|"+s[1];
 const isSeen=(a,s)=>key(a,s) in seen?seen[key(a,s)]:!!s[5];
 const st={hide:false,top:false,up:true};
 let P={};let db=null;
-function openDB(){return new Promise(r=>{try{const q=indexedDB.open("dramas",1);q.onupgradeneeded=()=>q.result.createObjectStore("photos");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+// Base « dramas » : « photos » = image de la pastille ; « orig » = photo d'origine + cadrage (pour recadrer sans la remettre).
+// La version 2 ajoute « orig » sans toucher aux photos déjà enregistrées.
+function openDB(){return new Promise(r=>{try{const q=indexedDB.open("dramas",2);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains("photos"))d.createObjectStore("photos");if(!d.objectStoreNames.contains("orig"))d.createObjectStore("orig")};q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+const O={};
+function saveO(n,v){if(v)O[n]=v;else delete O[n];try{if(db){const t=db.transaction("orig","readwrite").objectStore("orig");v?t.put(v,n):t.delete(n)}}catch(e){}}
+function getO(n){return new Promise(r=>{if(O[n]||!db)return r(O[n]||null);try{const q=db.transaction("orig").objectStore("orig").get(n);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
 function saveP(n,v){try{if(db){const t=db.transaction("photos","readwrite").objectStore("photos");v?t.put(v,n):t.delete(n)}else{localStorage.setItem("dramas-photos",JSON.stringify(P))}}catch(e){}}
-function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const S=360,c=document.createElement("canvas");const s=Math.min(im.width,im.height);c.width=c.height=S;c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,S,S);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.85))};im.onerror=rej;im.src=u})}
+function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
+// Photo choisie → JPEG d'au plus 1600 px (sans EXIF : l'orientation est déjà appliquée).
+async function original(file){const u=URL.createObjectURL(file);try{const im=await loadImg(u);const k=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.9)}finally{URL.revokeObjectURL(u)}}
+// Visage : détecteur d'Android dans l'appli ; sinon (navigateur) détecteur du navigateur s'il existe.
+let fid=0;const fcb={};window.__face=(id,j)=>{const f=fcb[id];delete fcb[id];if(f)f(j)};
+function findFace(src,im){return new Promise(async res=>{const W=im.naturalWidth,H=im.naturalHeight;
+ const done=f=>res(f&&f.e>0?{x:f.x*W,y:f.y*H,e:f.e*W}:null);
+ try{if(window.AndroidApp&&AndroidApp.detectFace){const id=++fid;const t=setTimeout(()=>{delete fcb[id];res(null)},8000);fcb[id]=j=>{clearTimeout(t);try{done(j?JSON.parse(j):null)}catch(e){res(null)}};AndroidApp.detectFace(id,src);return}
+ if("FaceDetector"in window){const fs=await new FaceDetector({maxDetectedFaces:5}).detect(im);if(fs.length){const b=fs.reduce((a,c)=>c.boundingBox.width>a.boundingBox.width?c:a).boundingBox;return res({x:b.x+b.width/2,y:b.y+b.height*.42,e:b.width*.45})}}}catch(e){}
+ res(null)})}
+// Cadrage : carré de côté s centré en (cx,cy), en pixels de la photo d'origine.
+const ed=document.getElementById("ed"),stage=document.getElementById("stage"),edImg=document.getElementById("edImg"),edZoom=document.getElementById("edZoom"),edHint=document.getElementById("edHint");
+let E=null;
+function sMin(){return Math.min(E.w,E.h)*.08}function sMax(){return Math.min(E.w,E.h)}
+function clampE(){E.s=Math.min(sMax(),Math.max(sMin(),E.s));E.cx=Math.min(E.w-E.s/2,Math.max(E.s/2,E.cx));E.cy=Math.min(E.h-E.s/2,Math.max(E.s/2,E.cy))}
+function drawE(){clampE();const S=stage.clientWidth,V=S*.84,k=V/E.s;edImg.style.width=E.w+"px";edImg.style.height=E.h+"px";edImg.style.transform=`translate(${S/2-E.cx*k}px,${S/2-E.cy*k}px) scale(${k})`;
+ edZoom.value=Math.round(1000*Math.log(sMax()/E.s)/Math.log(sMax()/sMin()))}
+function defaultCrop(w,h){const s=Math.min(w,h);return{s,cx:w/2,cy:h>w?s/2+(h-s)*.2:h/2}}
+function faceCrop(f){return{s:f.e*4.6,cx:f.x,cy:f.y+f.e*.4}}
+async function openEd(n,src,crop,auto){const im=await loadImg(src);E={n,src,w:im.naturalWidth,h:im.naturalHeight,touched:false,...(crop||defaultCrop(im.naturalWidth,im.naturalHeight))};
+ edImg.src=src;ed.classList.add("on");document.body.style.overflow="hidden";drawE();document.getElementById("edOk").focus();
+ if(auto){edHint.textContent="Recherche du visage…";const f=await findFace(src,im);if(E&&E.src===src){edHint.textContent=f?"Visage centré. Glissez pour déplacer, pincez pour zoomer.":"Visage non trouvé : placez-le à la main. Glissez pour déplacer, pincez pour zoomer.";if(f&&!E.touched){Object.assign(E,faceCrop(f));drawE()}}}
+ else edHint.textContent="Glissez pour déplacer, pincez pour zoomer."}
+function closeEd(){ed.classList.remove("on");document.body.style.overflow="";E=null;edImg.removeAttribute("src")}
+const pts=new Map();let last=null;
+function gest(){const v=[...pts.values()];if(!v.length)return null;const m={x:v.reduce((a,p)=>a+p.x,0)/v.length,y:v.reduce((a,p)=>a+p.y,0)/v.length};m.d=v.length>1?Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y):0;return m}
+stage.addEventListener("pointerdown",e=>{if(!E)return;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});last=gest()});
+stage.addEventListener("pointermove",e=>{if(!E||!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const g=gest(),k=stage.clientWidth*.84/E.s;
+ if(last&&g){E.cx-=(g.x-last.x)/k;E.cy-=(g.y-last.y)/k;if(g.d&&last.d)E.s*=last.d/g.d;E.touched=true;drawE()}last=g});
+const up=e=>{pts.delete(e.pointerId);last=gest()};stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up);
+stage.addEventListener("wheel",e=>{if(!E)return;e.preventDefault();E.s*=Math.exp(e.deltaY*.0015);E.touched=true;drawE()},{passive:false});
+edZoom.addEventListener("input",()=>{if(!E)return;E.s=sMax()*Math.pow(sMin()/sMax(),edZoom.value/1000);E.touched=true;drawE()});
+window.addEventListener("resize",()=>{if(E)drawE()});
+document.getElementById("edNo").addEventListener("click",closeEd);
+document.getElementById("edOther").addEventListener("click",()=>{if(!E)return;target=E.n;pick.value="";pick.click()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&E)closeEd()});
+document.getElementById("edOk").addEventListener("click",async()=>{if(!E)return;const im=await loadImg(E.src);const S=360,c=document.createElement("canvas");c.width=c.height=S;
+ c.getContext("2d").drawImage(im,E.cx-E.s/2,E.cy-E.s/2,E.s,E.s,0,0,S,S);const d=c.toDataURL("image/jpeg",.88);
+ P[E.n]=d;saveP(E.n,d);saveO(E.n,{img:E.src,c:{cx:E.cx,cy:E.cy,s:E.s}});closeEd();render()});
 let target=null;const pick=document.getElementById("pick");
 const list=document.getElementById("list");
 function render(){
@@ -158,16 +221,16 @@ let ss=a.s.slice().sort((x,y)=>y[0]-x[0]||(isSeen(a,x)-isSeen(a,y)));
 ss=ss.filter(s=>!(st.hide&&isSeen(a,s))&&!(st.top&&s[0]<3));
 const rows=ss.map(s=>{const v=isSeen(a,s);return `<div class="s"><span class="stars" aria-label="${s[0]} étoiles">${"★".repeat(s[0])}${"☆".repeat(3-s[0])}</span><div class="t">${esc(s[1])} <small>${esc(s[2])}</small></div><div class="acts"><a class="fiche" href="https://www.google.com/search?q=${encodeURIComponent(s[1]+" "+s[2].split(" · ")[0]+" drama")}" target="_blank" rel="noopener" aria-label="Fiche de ${esc(s[1])} ">Fiche</a><button class="seen${v?" on":""}" data-k="${esc(key(a,s))}" data-d="${v?1:0}" aria-pressed="${v}">${v?"✓ Vu":"Pas vu"}</button></div><div class="d">${esc(s[3])} <span class="end ${s[4]}">${s[4]=="ok"?"Fin heureuse ✓":"Fin à vérifier"}</span></div></div>`}).join("")||`<p class="none">Aucune série avec ces filtres.</p>`;
 const ups=st.up?`<h3>À venir</h3>`+(a.u.length?a.u.map(u=>`<div class="up"><b>${esc(u[0])}</b><span>${esc(u[1])}</span></div>`).join(""):`<p class="none">Rien d'annoncé pour l'instant.</p>`):"";
-return `<article class="act glass" style="--h:${(i*47+330)%360};animation-delay:${i*40}ms"><div class="sealL"><button class="seal${a.k&&!P[a.n]?" k":""}${P[a.n]?" ph":""}" data-n="${esc(a.n)}" aria-label="${P[a.n]?"Changer":"Ajouter"} la photo de ${esc(a.n)}">${P[a.n]?`<img src="${esc(P[a.n])}" alt="">`:esc(a.cn)}</button><div style="display:grid;gap:4px;justify-items:center">${P[a.n]?`<button class="rm" data-rm="${esc(a.n)}">Retirer la photo</button>`:`<span class="add">Touchez pour ajouter votre photo</span>`}<a class="pic glass" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(a.cn+" "+a.n)}" target="_blank" rel="noopener" aria-label="Voir des photos de ${esc(a.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photos</a></div></div><div><h2 class="name">${esc(a.n)}</h2><p class="meta">${esc(a.o)}</p><h3>Séries</h3>${rows}${ups}</div></article>`}).join("");
+return `<article class="act glass" style="--h:${(i*47+330)%360};animation-delay:${i*40}ms"><div class="sealL"><button class="seal${a.k&&!P[a.n]?" k":""}${P[a.n]?" ph":""}" data-n="${esc(a.n)}" aria-label="${P[a.n]?"Recadrer":"Ajouter"} la photo de ${esc(a.n)}">${P[a.n]?`<img src="${esc(P[a.n])}" alt="">`:esc(a.cn)}</button><div style="display:grid;gap:4px;justify-items:center">${P[a.n]?`<span class="add">Touchez pour recadrer</span><button class="rm" data-rm="${esc(a.n)}">Retirer la photo</button>`:`<span class="add">Touchez pour ajouter votre photo</span>`}<a class="pic glass" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(a.cn+" "+a.n)}" target="_blank" rel="noopener" aria-label="Voir des photos de ${esc(a.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photos</a></div></div><div><h2 class="name">${esc(a.n)}</h2><p class="meta">${esc(a.o)}</p><h3>Séries</h3>${rows}${ups}</div></article>`}).join("");
 }
-list.addEventListener("click",e=>{const sb=e.target.closest(".seal");if(sb){target=sb.dataset.n;pick.value="";pick.click();return}
-const rb=e.target.closest(".rm");if(rb){delete P[rb.dataset.rm];saveP(rb.dataset.rm,null);render();return}
+list.addEventListener("click",e=>{const sb=e.target.closest(".seal");if(sb){const n=sb.dataset.n;target=n;if(P[n]){getO(n).then(o=>o?openEd(n,o.img,o.c,false):openEd(n,P[n],null,false))}else{pick.value="";pick.click()}return}
+const rb=e.target.closest(".rm");if(rb){delete P[rb.dataset.rm];saveP(rb.dataset.rm,null);saveO(rb.dataset.rm,null);render();return}
 const b=e.target.closest(".seen");if(!b)return;const v=b.dataset.d!=="1";seen[b.dataset.k]=v;try{localStorage.setItem("dramas-vus",JSON.stringify(seen))}catch(err){}
 if(st.hide){render();return}
 b.dataset.d=v?1:0;b.classList.toggle("on",v);b.setAttribute("aria-pressed",v);b.textContent=v?"✓ Vu":"Pas vu"});
 const tog=(id,k)=>{const b=document.getElementById(id);b.addEventListener("click",()=>{st[k]=!st[k];b.setAttribute("aria-pressed",st[k]);render()})};
 tog("fHide","hide");tog("fTop","top");tog("fUp","up");
-pick.addEventListener("change",async()=>{const f=pick.files&&pick.files[0];if(!f||!target)return;try{const d=await shrink(f);P[target]=d;saveP(target,d);render()}catch(e){}});
+pick.addEventListener("change",async()=>{const f=pick.files&&pick.files[0];if(!f||!target)return;try{const src=await original(f);await openEd(target,src,null,true)}catch(e){}});
 render();
 openDB().then(async d=>{db=d;try{if(db){const t=db.transaction("photos").objectStore("photos");const ks=await new Promise(r=>{const q=t.getAllKeys();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});const vs=await new Promise(r=>{const q=db.transaction("photos").objectStore("photos").getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});ks.forEach((k,i)=>P[k]=vs[i])}else{P=JSON.parse(localStorage.getItem("dramas-photos")||"{}")}}catch(e){}if(Object.keys(P).length)render()});
 requestAnimationFrame(()=>setTimeout(()=>document.body.classList.add("ready"),1200));
