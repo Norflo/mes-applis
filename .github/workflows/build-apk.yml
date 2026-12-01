@@ -32,12 +32,13 @@ jobs:
         working-directory: rust/radar-core
         run: cargo test
 
-      - name: Clé de signature (secrets du dépôt)
+      # Clé commune à toutes les applis (voir CLAUDE.md).
+      - name: Clé de signature commune (secrets ANGLAIS_KEYSTORE_B64 et ANGLAIS_KEYSTORE_PASSWORD)
         env:
-          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_B64: ${{ secrets.ANGLAIS_KEYSTORE_B64 }}
         run: |
           if [ -z "$KEYSTORE_B64" ]; then
-            echo "::error::Ajoutez les secrets KEYSTORE_B64 et KEYSTORE_PASSWORD (Settings > Secrets and variables > Actions)."
+            echo "::error::Secrets ANGLAIS_KEYSTORE_B64 et ANGLAIS_KEYSTORE_PASSWORD manquants."
             exit 1
           fi
           echo "$KEYSTORE_B64" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/radar.jks"
@@ -46,7 +47,7 @@ jobs:
       - name: Compilation de l'APK
         working-directory: android
         env:
-          RADAR_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          RADAR_KEYSTORE_PASSWORD: ${{ secrets.ANGLAIS_KEYSTORE_PASSWORD }}
         run: |
           export ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_ROOT}"
           echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME"

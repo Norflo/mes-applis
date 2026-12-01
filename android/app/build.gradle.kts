@@ -27,7 +27,7 @@ android {
             create("radar") {
                 storeFile = file(radarKeystore)
                 storePassword = System.getenv("RADAR_KEYSTORE_PASSWORD")
-                keyAlias = "radaralerte"
+                keyAlias = "revisionsanglais"  // clé commune à toutes les applis (voir CLAUDE.md)
                 keyPassword = System.getenv("RADAR_KEYSTORE_PASSWORD")
             }
         }
@@ -36,7 +36,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Clé fixe fournie par les secrets GitHub (KEYSTORE_B64 / KEYSTORE_PASSWORD) : chaque
+            // Clé commune fournie par les secrets GitHub (ANGLAIS_KEYSTORE_*) : chaque
             // version s'installe par-dessus la précédente. Sans elle (build local), clé de debug.
             signingConfig = if (radarKeystore != null) signingConfigs.getByName("radar")
             else signingConfigs.getByName("debug")
