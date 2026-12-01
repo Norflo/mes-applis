@@ -1,5 +1,8 @@
 # Consignes pour ce dépôt
 
+Dépôt `Norflo/mes-applis` (anciennement `Norflo/revisions-anglais`) : une appli par dossier,
+sur la branche `main`.
+
 ## Signature des applis Android : une seule clé pour toutes
 
 Mes applis Android (Révisions d'anglais, Mes dramas, et **toute appli que Claude créera
@@ -26,13 +29,3 @@ Radar Alerte (`android/`, `rust/`, workflow `build-apk.yml`) a été créée par
 m'appartient pas. Elle garde **sa propre clé** (secrets `KEYSTORE_B64` / `KEYSTORE_PASSWORD`,
 alias `radaralerte`). Ne pas la modifier ni changer sa signature sans demande explicite.
 
-## À faire (décembre 2026)
-
-Renommer le dépôt `Norflo/revisions-anglais` en `mes-applis` (il contient maintenant plusieurs
-applis). Le renommage doit se faire depuis l'ordinateur de l'utilisateur (le proxy des sessions
-cloud refuse de modifier les réglages du dépôt). Une fois renommé :
-- mettre à jour `REPO` dans `anglais/android/.../MainActivity.java` et `anglais/site/ajout.js`
-  (ne PAS changer `HOST = "revisions-anglais.app"` : les progrès y sont attachés) ;
-- mettre à jour les liens de téléchargement (workflows, README) ;
-- republier l'APK d'anglais (même clé : il s'installe par-dessus sans perdre les progrès) ;
-- puis supprimer cette section.

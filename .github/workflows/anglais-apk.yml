@@ -1,7 +1,7 @@
 # Appli « Révisions d'anglais » (dossier anglais/) : fabrique l'APK et le publie dans la
 # release « anglais » (sans toucher aux versions de Radar Alerte).
 # Lien de téléchargement direct :
-#   https://github.com/Norflo/revisions-anglais/releases/download/anglais/RevisionsAnglais.apk
+#   https://github.com/Norflo/mes-applis/releases/download/anglais/RevisionsAnglais.apk
 name: Révisions d'anglais - APK
 
 on:

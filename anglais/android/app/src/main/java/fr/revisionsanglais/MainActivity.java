@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
     static final String HOST = "revisions-anglais.app";
     static final String HOME = "https://" + HOST + "/index.html";
     /** Source en ligne des fichiers. */
-    static final String REPO = "Norflo/revisions-anglais";
+    static final String REPO = "Norflo/mes-applis";
     static final String REMOTE_MAIN =
         "https://raw.githubusercontent.com/" + REPO + "/main/anglais/site/";
 

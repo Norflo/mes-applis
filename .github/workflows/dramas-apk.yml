@@ -1,6 +1,6 @@
 # Appli « Mes dramas » (dossier dramas/) : fabrique l'APK et le publie dans la release « dramas ».
 # Lien de téléchargement direct :
-#   https://github.com/Norflo/revisions-anglais/releases/download/dramas/MesDramas.apk
+#   https://github.com/Norflo/mes-applis/releases/download/dramas/MesDramas.apk
 name: Mes dramas - APK
 
 on:

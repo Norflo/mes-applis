@@ -2,7 +2,7 @@
 
 Appli Android de révision du vocabulaire anglais, rangée ici à part de Radar Alerte.
 
-- **Installer** : [RevisionsAnglais.apk](https://github.com/Norflo/revisions-anglais/releases/download/anglais/RevisionsAnglais.apk)
+- **Installer** : [RevisionsAnglais.apk](https://github.com/Norflo/mes-applis/releases/download/anglais/RevisionsAnglais.apk)
 - `site/` : la page (`index.html`, liste des mots dans `DATA`) et les sons (`audio/<mot>.mp3`).
   L'appli va chercher ces fichiers ici quand il y a Internet : un mot ajouté dans `site/`
   arrive dans l'appli sans réinstaller l'APK.
@@ -15,7 +15,7 @@ Appli Android de révision du vocabulaire anglais, rangée ici à part de Radar 
   MyMemory (« to draft » → verbe, « the draft » → nom).
 - `site/ajout.js` : onglet « + Ajouter » (seulement dans l'APK) : traduction en ligne (MyMemory),
   voix du téléphone en attendant Ava. Avec une clé GitHub collée une fois dans l'onglet (fine-grained
-  token, dépôt revisions-anglais seulement, Contents : Read and write), chaque mot ajouté est écrit
+  token, dépôt mes-applis seulement, Contents : Read and write), chaque mot ajouté est écrit
   directement dans `DATA` de `site/index.html` : pas besoin de passer par Claude.
   Ce fichier n'est pas dans l'appli Claude : ne pas le supprimer en recopiant `index.html`.
 - `tools/fill.py` : lancé par le workflow « Révisions d'anglais - sons » à chaque changement de

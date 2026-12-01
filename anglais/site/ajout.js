@@ -546,7 +546,7 @@
   // partagée (DATA de index.html). Le workflow « Révisions d'anglais - sons » ajoute ensuite tout
   // seul la phrase d'exemple (Tatoeba), la fréquence et la voix Ava (anglais/tools/fill.py).
   const TKEY = "gh-token-v1";
-  const REPO = "Norflo/revisions-anglais", FILE = "anglais/site/index.html";
+  const REPO = "Norflo/mes-applis", FILE = "anglais/site/index.html";
   let token = ""; try { token = localStorage.getItem(TKEY) || ""; } catch (e) {}
   const G = { busy: false, msg: "", ok: true, edit: false };
   const pending = () => added.filter(a => !a.gh);
@@ -598,7 +598,7 @@
 
   function ghError(e) {
     if (e.status === 401) return "Clé GitHub refusée (expirée ?) : colle une nouvelle clé plus bas.";
-    if (e.status === 403 || e.status === 404) return "La clé GitHub n'a pas le droit d'écrire dans revisions-anglais (voir plus bas).";
+    if (e.status === 403 || e.status === 404) return "La clé GitHub n'a pas le droit d'écrire dans mes-applis (voir plus bas).";
     if (!e.status) return "Pas d'Internet : le mot est gardé sur le téléphone, il partira plus tard.";
     return "GitHub : " + e.message;
   }
@@ -664,7 +664,7 @@
       <div class="label" style="margin-top:0">Enregistrement sur GitHub</div>
       <div class="small">Pour que les mots ajoutés ici aillent dans la liste partagée (avec phrase d'exemple et voix Ava), colle une clé GitHub, une seule fois.<br>
       Pour la créer : github.com → photo de profil → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token.
-      Repository access : <b>Only select repositories</b> → revisions-anglais. Permissions : <b>Contents → Read and write</b>. Puis copie la clé (github_pat_…).</div>
+      Repository access : <b>Only select repositories</b> → mes-applis. Permissions : <b>Contents → Read and write</b>. Puis copie la clé (github_pat_…).</div>
       <input type="password" id="g-token" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:10px">
       <div class="two">
         ${token ? `<button class="btn ghost" data-g-cancel>Annuler</button>` : ""}
