@@ -5,7 +5,7 @@ name: Mes dramas - APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, ccr-2e9790b4-bawhwf]
     paths: ["dramas/**", ".github/workflows/dramas-apk.yml"]
   workflow_dispatch:
 
