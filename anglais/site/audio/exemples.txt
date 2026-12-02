@@ -107,6 +107,7 @@ ex-shove	Stop shoving, wait your turn!
 ex-shred	Please shred these documents.
 ex-slack	Don't slack off; the exam is next week.
 ex-slay	The knight set out to slay the dragon.
+ex-slip-up	I slipped up badly, didn't I?
 ex-sloth	Sloth is one of the seven deadly sins.
 ex-slothful	He became slothful after he retired.
 ex-soil	Tomatoes grow best in rich soil.
