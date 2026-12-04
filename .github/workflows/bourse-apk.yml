@@ -1,0 +1,69 @@
+# Appli « Mon portefeuille » (dossier bourse/) : fabrique l'APK et le publie dans la release « bourse ».
+# Lien de téléchargement direct :
+#   https://github.com/Norflo/mes-applis/releases/download/bourse/MonPortefeuille.apk
+name: Mon portefeuille - APK
+
+on:
+  push:
+    branches: [main]
+    paths: ["bourse/**", ".github/workflows/bourse-apk.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bourse-apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            bourse
+            .github
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Clé commune à toutes les applis (voir CLAUDE.md) : les mises à jour s'installent
+      # par-dessus par-dessus l'ancienne version.
+      - name: Clé de signature commune (secrets ANGLAIS_KEYSTORE_B64 et ANGLAIS_KEYSTORE_PASSWORD)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANGLAIS_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Secrets ANGLAIS_KEYSTORE_B64 et ANGLAIS_KEYSTORE_PASSWORD manquants."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/app.jks"
+          echo "APP_KEYSTORE=$RUNNER_TEMP/app.jks" >> "$GITHUB_ENV"
+
+      - name: Compilation de l'APK
+        working-directory: bourse/android
+        env:
+          APP_KEYSTORE_PASSWORD: ${{ secrets.ANGLAIS_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/MonPortefeuille.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MonPortefeuille
+          path: MonPortefeuille.apk
+
+      - name: Publication (release « bourse »)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete bourse --yes --cleanup-tag 2>/dev/null || true
+          gh release create bourse MonPortefeuille.apk \
+            --title "Mon portefeuille (version ${{ github.run_number }})" \
+            --notes "Téléchargez MonPortefeuille.apk ci-dessous et ouvrez-le sur le téléphone." \
+            --latest=false
