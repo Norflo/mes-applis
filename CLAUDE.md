@@ -30,10 +30,14 @@ m'appartient pas. Elle garde **sa propre clé** (secrets `KEYSTORE_B64` / `KEYST
 alias `radaralerte`). Ne pas la modifier ni changer sa signature sans demande explicite.
 
 
-## Accès au PC : vérifier à chaque échange
+## Accès au PC : vérifier en silence, ne le dire que si c'est utile
 
-Au début de chaque session, puis à chaque nouveau message de l'utilisateur, vérifier tout de
-suite si le PC est accessible (`list_computer_folders`) et le lui dire en une ligne.
+Au début de chaque session, puis à chaque nouveau message de l'utilisateur, vérifier en silence
+si le PC est accessible (`list_computer_folders`, et `get_device_info` si la conversation est
+reliée à un appareil). **Ne le dire à l'utilisateur que lorsque c'est utile** : quand l'état
+change (le PC devient accessible, ou ne l'est plus), ou quand la tâche en cours a besoin du PC.
+Sinon, ne rien en dire.
+Le PC s'appelle désormais « PC-Talken » (anciennement « PC-BUREAU »).
 État au 1er décembre 2026 : le PC « PC-BUREAU » partage le dossier
 `C:\Users\Talken\Documents\Claude Code` dans Remote Control, mais il le refuse aux sessions
 cloud (« not_available », sans raison donnée ; probablement la version Windows de l'appli
