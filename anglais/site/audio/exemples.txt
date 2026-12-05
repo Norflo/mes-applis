@@ -106,6 +106,7 @@ ex-set-up	I didn't steal anything: I was set up!
 ex-shove	Stop shoving, wait your turn!
 ex-shred	Please shred these documents.
 ex-slack	Don't slack off; the exam is next week.
+ex-slap	Robert slapped himself to wake up.
 ex-slay	The knight set out to slay the dragon.
 ex-slip-up	I slipped up badly, didn't I?
 ex-sloth	Sloth is one of the seven deadly sins.
