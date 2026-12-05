@@ -13,6 +13,7 @@ ex-carefree	We spent a carefree summer by the sea.
 ex-casually	He leaned casually against the wall.
 ex-clinch	They clinched the deal after hours of talks.
 ex-clumsy	Sorry, I'm so clumsy, I spilled my coffee.
+ex-conceit	His conceited attitude makes me mad.
 ex-content	The content of the report is confidential.
 ex-dashing	He looked dashing in his new suit.
 ex-dawdle	Don't dawdle, we're going to be late!
