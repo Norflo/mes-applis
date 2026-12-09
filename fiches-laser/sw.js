@@ -1,3 +1,4 @@
+// v1
 // Fiches Laser : garde l'appli en cache pour qu'elle s'ouvre même sans Internet.
 // À chaque ouverture, la version en ligne est récupérée en arrière-plan : la correction suivante
 // est donc active à l'ouverture d'après. Les fiches patients ne passent jamais par ici
