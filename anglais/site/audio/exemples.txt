@@ -10,6 +10,7 @@ ex-back-down	He refused to back down during the argument.
 ex-batch	The last batch of cookies is still in the oven.
 ex-break-out	A brawl is breaking out in the stands.
 ex-carefree	We spent a carefree summer by the sea.
+ex-carriage	The couple took a horse carriage that evening.
 ex-casually	He leaned casually against the wall.
 ex-clinch	They clinched the deal after hours of talks.
 ex-clumsy	Sorry, I'm so clumsy, I spilled my coffee.
