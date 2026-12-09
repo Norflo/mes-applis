@@ -362,6 +362,23 @@ html[data-theme=dark] .prevseg button.on{background:#0b5c5c;color:#fff}
 /* bouton « Installer l'appli » : visible seulement quand Chrome propose l'installation */
 .installbtn{display:none}
 html.can-install .installbtn{display:inline-flex}
+
+/* téléphone : la barre du haut passe sur deux lignes, tout reste visible */
+@media (max-width:700px){
+  .topbar{flex-wrap:wrap;border-radius:22px;top:6px;margin:6px 6px 0;padding:8px 10px;gap:8px}
+  .topbar .spacer,.topbar .status{display:none}
+  .topbar .search{order:10;flex:1 1 100%}
+  .topbar .btn{padding:8px 12px;font-size:13px}
+  .brand .bs{display:none}
+  main{padding:0 8px;margin-top:12px}
+  h1{font-size:26px}
+  .head{padding:16px;gap:14px}
+  .fields{grid-template-columns:1fr}
+  .photos{flex-wrap:wrap}.ph{flex:1 1 28%;height:46px}
+  .modal{padding:16px}
+  .ctl{grid-template-columns:1fr}
+  .welcome{margin:6vh 10px;padding:24px}
+}
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("fl-theme")==="dark"?"dark":"light")}catch(e){}</script>
 </head>
@@ -723,7 +740,9 @@ if (typeof module !== "undefined") module.exports = Importer;
 
   /* ---------- démarrage ---------- */
   async function start() {
-    if (!window.showDirectoryPicker) { S.mode = "browser"; await loadAll(); return go("home"); }
+    // Téléphone ou tablette : l'accès à un dossier y est instable (Android) → stockage dans le navigateur
+    var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (!window.showDirectoryPicker || mobile) { S.mode = "browser"; await loadAll(); return go("home"); }
     var h = await kvGet("dir");
     if (h) {
       S.dir = h;
