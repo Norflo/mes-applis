@@ -839,7 +839,6 @@ if (typeof module !== "undefined") module.exports = Importer;
     var top = '<div class="topbar glass noprint"><div class="brand" data-act="home" title="Accueil"><div class="logo"></div><span class="wm">CMEP</span><span class="bs">Fiches Laser</span></div>' +
       '<div class="search"><span class="muted">⌕</span><input id="q" placeholder="Rechercher un patient…" value="' + esc(S.q) + '"></div>' +
       '<div class="spacer"></div><span class="status" id="status">' + (S.mode === "folder" ? "Dossier : " + esc(S.dir.name) : "Stockage navigateur") + '</span>' +
-      '<button class="btn installbtn noprint" data-act="install" title="Installer Fiches Laser comme une application : plus besoin d\'autoriser le dossier à chaque ouverture">⤓ Installer l\'appli</button>' +
       '<button class="btn themebtn" data-act="theme" title="' + (isDark() ? "Passer en mode clair" : "Passer en mode sombre") + '">' + (isDark() ? "☀︎" : "☾") + '</button>' +
       '<button class="btn" data-act="import">⤓ Importer</button><button class="btn primary" data-act="newpatient">＋ Patient</button></div>';
     $app.innerHTML = top + '<main id="main"></main>';
