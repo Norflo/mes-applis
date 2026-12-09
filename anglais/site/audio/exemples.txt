@@ -129,6 +129,7 @@ ex-still	Keep still while I take the picture.
 ex-strain	Looking at a screen all day puts a strain on your eyes.
 ex-strife	The country was torn apart by civil strife.
 ex-stroll	Let's go for a stroll in the park.
+ex-subdue	Police used rubber bullets to subdue the rioters.
 ex-sway	The trees were swaying in the wind.
 ex-swell	My ankle started to swell after the fall.
 ex-tail	The detective tailed the suspect for days.
