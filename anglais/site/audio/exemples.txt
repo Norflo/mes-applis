@@ -56,6 +56,7 @@ ex-he-is-up-to-no-good	Look at him sneaking around: he is up to no good.
 ex-he-pulled-one-over-on-us	He sold us a broken car: he pulled one over on us!
 ex-heed	You should heed the doctor's advice.
 ex-hefty	They had to pay a hefty fine.
+ex-hideous	A hideous monster used to live there.
 ex-i-didn-t-mean-it	I'm sorry I shouted at you, I didn't mean it.
 ex-i-need-to-get-going	It's getting late, I need to get going.
 ex-i-was-mistaken	I thought the shop was open, but I was mistaken.
