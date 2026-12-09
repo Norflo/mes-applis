@@ -133,3 +133,12 @@ Si l'adresse de téléchargement data.gouv.fr change, mettez à jour `RADARS_URL
 - Voitures radars banalisées : aucune donnée de position n'est disponible.
 - L'appli est une aide : la vitesse affichée par le GPS reste indicative, et respecter les
   limitations reste votre responsabilité.
+
+## Fiches Laser (`fiches-laser/`)
+
+Appli web de suivi des patients en épilation laser du CMEP, publiée par GitHub Pages sur
+https://norflo.github.io/mes-applis/fiches-laser/ (workflow `pages.yml`).
+Seul le code est ici : les fiches patients sont lues et écrites directement dans un dossier du
+PC laser et ne passent jamais par ce dépôt ni par Internet. Installée comme application Chrome,
+elle garde l'accès au dossier des fiches sans le redemander.
+

@@ -1,0 +1,50 @@
+name: Site web (GitHub Pages)
+
+# Publie les applis web du dépôt sur https://norflo.github.io/mes-applis/
+#   - fiches-laser/ → https://norflo.github.io/mes-applis/fiches-laser/
+# Seul le code est publié : les fiches patients restent sur le PC laser et ne sont jamais dans ce dépôt.
+on:
+  push:
+    branches: [main]
+    paths: ["fiches-laser/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier qu'aucune donnée patient n'est publiée
+        run: |
+          if find fiches-laser -type f \( -iname '*.xlsx' -o -iname '*.xls' -o -iname '*.csv' -o -iname '*.pdf' \) | grep -q .; then
+            echo "Fichier de données trouvé dans fiches-laser/ : publication arrêtée." >&2; exit 1
+          fi
+          if find fiches-laser -type f -iname '*.json' | grep -q .; then
+            echo "Fichier .json trouvé dans fiches-laser/ : publication arrêtée." >&2; exit 1
+          fi
+      - name: Préparer le site
+        run: |
+          mkdir -p _site
+          cp -r fiches-laser _site/fiches-laser
+          cat > _site/index.html <<'HTML'
+          <!DOCTYPE html><meta charset="utf-8"><title>Mes applis</title>
+          <meta http-equiv="refresh" content="0;url=fiches-laser/">
+          HTML
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

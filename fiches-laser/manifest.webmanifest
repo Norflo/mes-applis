@@ -1,0 +1,16 @@
+{
+  "name": "Fiches Laser — CMEP",
+  "short_name": "Fiches Laser",
+  "description": "Fiches de suivi des patients en épilation laser du CMEP. Les fiches restent sur l'ordinateur.",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f5",
+  "theme_color": "#094b4b",
+  "lang": "fr",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
