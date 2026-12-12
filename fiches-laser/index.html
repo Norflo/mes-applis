@@ -379,6 +379,21 @@ html.can-install .installbtn{display:inline-flex}
   .ctl{grid-template-columns:1fr}
   .welcome{margin:6vh 10px;padding:24px}
 }
+
+/* ---- vasculaire ---- */
+.zsub.v5,.cell.v5{grid-template-columns:repeat(5,1fr)}
+.vasc .zchip{font-size:12px}
+.vnext{margin-left:10px;font-size:12.5px;color:var(--muted)}
+.vwarn{background:#fdecea;color:#8a1c12;border-radius:12px;padding:9px 12px;font-size:12.5px;margin:4px 0 10px}
+.vreco{font-size:12.5px;color:var(--muted);margin:2px 0 6px}
+.chip.rec{font-weight:800;color:#8a1c12;background:rgba(192,57,43,.10)}
+.chip.norec{font-size:11.5px;color:#8e8e93}
+.chip.rec.on,.chip.norec.on{color:#fff;background:#B9474F;box-shadow:0 4px 12px rgba(185,71,79,.35)}
+.vtirs{width:120px}
+.vold{margin-top:10px}.vold summary{cursor:pointer;color:var(--muted);font-size:13px}
+.pitem.sel{outline:3px solid rgba(0,0,0,.25)}
+html[data-theme=dark] .vwarn{background:rgba(192,57,43,.22);color:#ffd2cc}
+html[data-theme=dark] .chip.rec{color:#ffb4ab;background:rgba(192,57,43,.25)}
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("fl-theme")==="dark"?"dark":"light")}catch(e){}</script>
 </head>
@@ -451,7 +466,7 @@ var Importer = (function () {
 
   function newPatient(name) {
     return { id: uid(), name: String(name || "").trim(), birth: null, sex: null, phone: "", email: "", phototype: null,
-      history: "", notes: "", zones: [], sessions: [], vascular: [], pigment: [],
+      history: "", notes: "", zones: [], sessions: [], vascular: [], pigment: [], vles: [], vses: [],
       created: new Date().toISOString(), updated: new Date().toISOString(), source: "" };
   }
   function uid() { return "x" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
@@ -936,7 +951,8 @@ if (typeof module !== "undefined") module.exports = Importer;
       '<div class="stat"><span>Séances</span><b>' + p.sessions.length + '</b></div><div class="stat" title="Temps écoulé depuis la dernière séance"><span>Sans séance depuis</span><b>' + sinceLabel(ld) + '</b></div></div>' +
       '<div class="actions noprint" style="margin-top:16px"><button class="btn primary" data-act="newsession">＋ Nouvelle séance</button><button class="btn" data-act="print">Imprimer</button>' + '<div class="spacer"></div><button class="btn danger ghost small" data-act="delpatient">Supprimer la fiche</button></div></div></div>';
     h += blockHTML(p, "haut") + blockHTML(p, "bas");
-    h += '<div class="two"><div class="glass section">' + miniHTML(p, "vascular", "Vasculaire", "#B9474F") + '</div><div class="glass section">' + miniHTML(p, "pigment", "Pigmentaire", "#8A5A2B") + '</div></div>';
+    h += vascHTML(p);
+    h += '<div class="glass section">' + miniHTML(p, "pigment", "Pigmentaire", "#8A5A2B") + '</div>';
     h += '<div class="glass section notes"><div class="sechead"><h3>Notes</h3></div><textarea data-f="notes" placeholder="Notes libres…">' + esc(p.notes) + '</textarea></div>';
     var bill = amBillHTML(p);
     if (bill) h += '<div class="ambill noprint">' + bill + '</div>';
@@ -987,6 +1003,194 @@ if (typeof module !== "undefined") module.exports = Importer;
     if (!ses.length) h += '<tr><td></td><td colspan="' + (zs.length + 2) + '" class="muted" style="text-align:left">Aucune séance enregistrée</td></tr>';
     return h + '</tbody></table></div></div>';
   }
+  /* ---------- VASCULAIRE (laser Nd:YAG 1064 nm) ----------
+     Réglages repris du classeur du fabricant (page « Lésions vasculaires »).
+     p.vles = lésions suivies [{id, ind, loc}] ; p.vses = séances [{id, date, remark, treat:{idLésion:{spot,pulse,fluence,freq,air,tirs}}}]
+     (p.vascular = anciennes lignes texte des fiches Excel, gardées telles quelles). */
+  var V_GROUPS = [["visage", "Visage", "#C0392B"], ["corps", "Corps", "#8E44AD"], ["mixte", "Visage ou corps", "#D35400"]];
+  var V_IND = [
+    { k: "tel_fines", g: "visage", n: "Fines télangiectasies rouges", v: [{ spot: 3, pulse: 12, flu: [130, 180] }, { spot: 2, pulse: 10, flu: [130, 180] }], air: [2, 3], int: [6, 8] },
+    { k: "tel_viol", g: "visage", n: "Télangiectasies violacées / rouges", v: [{ spot: 3, pulse: 20, flu: [120, 160] }], air: [2, 3], int: [6, 8] },
+    { k: "vb_visage", g: "visage", n: "Vaisseaux bleutés (> 0,5 mm)", v: [{ spot: 3, pulse: [30, 40], flu: [80, 120] }], air: [3, 4], int: [6, 8] },
+    { k: "var_fines", g: "corps", n: "Fines varicosités rouges", v: [{ spot: 5, pulse: 12, flu: [130, 180] }, { spot: 3, pulse: 12, flu: [130, 180] }], air: [2, 3], int: [6, 8] },
+    { k: "var_rouges", g: "corps", n: "Varicosités rouges", v: [{ spot: 5, pulse: 20, flu: [110, 160] }, { spot: "3x10", pulse: 12, flu: [130, 160] }], air: [3, 4], int: [6, 8] },
+    { k: "vb_corps", g: "corps", n: "Vaisseaux bleutés 1–3 mm", v: [{ spot: 5, pulse: 30, flu: [110, 140] }, { spot: "3x10", pulse: 40, flu: [80, 120] }], air: [3, 4], int: [6, 8] },
+    { k: "rubis_relief", g: "corps", n: "Taches rubis avec relief (< 3 mm)", v: [{ spot: 5, pulse: 20, flu: [110, 130] }], air: [3, 4], int: [6, 8] },
+    { k: "rubis", g: "mixte", n: "Petite tache rubis (point rouge)", v: [{ spot: 3, pulse: 12, flu: [150, 180] }, { spot: 3, pulse: 20, flu: [120, 140] }], air: [2, 3], int: [6, 8] },
+    { k: "lac", g: "mixte", n: "Lac veineux (angiome labial)", v: [{ spot: 3, pulse: [20, 60], flu: [80, 170] }], air: [4, 5], int: [6, 8] },
+    { k: "couperose", g: "mixte", n: "Couperose érythrosique", v: [{ spot: 5, pulse: 0.3, flu: [15, 20], freq: [5, 10] }], air: [2, 3], int: [3, 4],
+      note: "Multi-passage en balayage, environ 500 tirs par zone — de préférence dans la même séance, après le traitement des vaisseaux." }
+  ];
+  var V_SPOT = [2, 3, 5, "3x10"], V_PULSE = [0.3, 10, 12, 20, 30, 40, 50, 60], V_FREQ = ["single", 5, 6, 7, 8, 9, 10], V_AIR = [1, 2, 3, 4, 5, 6];
+  function vInd(k) { return V_IND.find(function (x) { return x.k === k; }) || { k: k, g: "mixte", n: k || "Autre lésion", v: [], air: [], int: [6, 8] }; }
+  function vColor(ind) { var g = V_GROUPS.find(function (x) { return x[0] === ind.g; }); return g ? g[2] : "#B9474F"; }
+  function vLabel(l) { return vInd(l.ind).n + (l.loc ? " · " + l.loc : ""); }
+  function rng(a) { return Array.isArray(a) ? (a[0] === a[1] ? String(a[0]) : a[0] + "–" + a[1]) : String(a); }
+  function inR(v, a) { if (v == null) return false; if (Array.isArray(a)) return typeof v === "number" && v >= a[0] && v <= a[1]; return String(v) === String(a); }
+  function vReco(ind) {
+    return ind.v.map(function (x) {
+      return x.spot + " mm · " + rng(x.pulse) + " ms · " + rng(x.flu) + " J/cm² · " + (x.freq ? rng(x.freq) + " Hz" : "single");
+    }).join("  ou  ") + (ind.air.length ? " · air froid " + rng(ind.air) : "");
+  }
+  function vFluList(ind) {
+    var lo = Infinity, hi = -Infinity; ind.v.forEach(function (x) { lo = Math.min(lo, x.flu[0]); hi = Math.max(hi, x.flu[1]); });
+    if (!isFinite(lo)) { lo = 80; hi = 180; }
+    var step = hi > 40 ? 5 : 1, out = [];
+    for (var f = Math.max(step, lo - 2 * step); f <= hi + 2 * step; f += step) out.push(f);
+    return out;
+  }
+  function vSes(p) { p.vles = p.vles || []; p.vses = p.vses || []; return p.vses; }
+  function lastVTreat(p, lid, beforeId) {
+    var list = vSes(p).filter(function (s) { return s.treat[lid] && s.id !== beforeId; })
+      .sort(function (a, b) { return (b.date || "") < (a.date || "") ? -1 : 1; });
+    return list.length ? { date: list[0].date, t: list[0].treat[lid] } : null;
+  }
+  function vDefault(ind) {
+    var x = ind.v[0]; if (!x) return { spot: null, pulse: null, fluence: null, freq: "single", air: null, tirs: null };
+    return { spot: x.spot, pulse: Array.isArray(x.pulse) ? x.pulse[0] : x.pulse, fluence: x.flu[0], freq: x.freq ? x.freq[0] : "single", air: ind.air[0] || null, tirs: null };
+  }
+  function vNextDate(p) {   // prochaine séance conseillée : après la dernière séance + intervalle le plus court des lésions traitées
+    var s = vSes(p).slice().sort(function (a, b) { return (b.date || "") < (a.date || "") ? -1 : 1; })[0];
+    if (!s || !s.date) return null;
+    var w = Infinity, w2 = 0;
+    Object.keys(s.treat).forEach(function (lid) { var l = p.vles.find(function (x) { return x.id === lid; }); if (l) { var i = vInd(l.ind); w = Math.min(w, i.int[0]); w2 = Math.max(w2, i.int[1]); } });
+    if (!isFinite(w)) return null;
+    var d = new Date(s.date + "T12:00:00"); d.setDate(d.getDate() + w * 7);
+    return { date: d.toISOString().slice(0, 10), weeks: w === w2 ? String(w) : w + "–" + w2 };
+  }
+
+  function vascHTML(p) {
+    vSes(p);
+    var ses = p.vses.slice().sort(function (a, b) { return (b.date || "") < (a.date || "") ? -1 : 1; });
+    var nx = vNextDate(p);
+    var h = '<div class="glass section vasc"><div class="sechead"><span class="dot" style="background:#B9474F"></span><h3>Vasculaire</h3><span class="count">YAG 1064 nm · ' + ses.length + ' séance(s)</span>' +
+      (nx ? '<span class="vnext" title="Intervalle conseillé : ' + nx.weeks + ' semaines">Prochaine séance conseillée à partir du <b>' + fmtDate(nx.date) + '</b></span>' : "") +
+      '<div class="spacer"></div><button class="addzone noprint" data-addles="1">＋ Ajouter une lésion</button><button class="btn primary small noprint" data-act="newvsession">＋ Séance vasculaire</button></div>';
+    if (!p.vles.length && !ses.length) h += '<p class="muted" style="margin:4px 4px 10px">Aucune lésion vasculaire suivie. « ＋ Ajouter une lésion » pour commencer (télangiectasies, varicosités, couperose…).</p>';
+    else {
+      h += '<div class="tablewrap"><table class="t"><thead><tr><th></th><th style="text-align:left">Date</th>';
+      p.vles.forEach(function (l) {
+        var ind = vInd(l.ind), n = p.vses.filter(function (s) { return s.treat[l.id]; }).length;
+        h += '<th class="zh"><div class="zhead"><div class="zchip" data-editles="' + l.id + '" title="' + esc(vReco(ind)) + '" style="background:' + vColor(ind) + ';color:#fff">' + esc(vLabel(l)) +
+          (n ? "" : '<span class="x" data-rmles="' + l.id + '" title="Retirer">✕</span>') + '</div><div class="zcount">' + n + ' séance' + (n > 1 ? "s" : "") + '</div>' +
+          '<div class="zsub v5"><span>Spot</span><span>ms</span><span>J/cm²</span><span>Hz</span><span>Air</span></div></div></th>';
+      });
+      h += '<th style="text-align:left">Remarques</th></tr></thead><tbody>';
+      ses.forEach(function (s, i) {
+        h += '<tr data-vsession="' + s.id + '"><td class="n">' + (ses.length - i) + '</td><td class="date">' + fmtDate(s.date) + '</td>' +
+          p.vles.map(function (l) {
+            var t = s.treat[l.id]; if (!t) return "<td></td>";
+            return '<td><div class="cell v5"' + (t.tirs ? ' title="' + esc(t.tirs) + ' tirs"' : "") + '><span>' + esc(t.spot == null ? "" : t.spot) + '</span><span>' + esc(t.pulse == null ? "" : t.pulse) +
+              '</span><span class="flu-even">' + esc(t.fluence == null ? "" : t.fluence) + '</span><span>' + esc(t.freq == null ? "" : (t.freq === "single" ? "S" : t.freq)) + '</span><span>' + esc(t.air == null ? "" : t.air) + '</span></div></td>';
+          }).join("") + '<td class="rem">' + esc(s.remark) + '</td></tr>';
+      });
+      if (!ses.length) h += '<tr><td></td><td colspan="' + (p.vles.length + 2) + '" class="muted" style="text-align:left">Aucune séance enregistrée</td></tr>';
+      h += '</tbody></table></div>';
+    }
+    if ((p.vascular || []).length) h += '<details class="vold"><summary>Anciennes notes vasculaires (fiches Excel) · ' + p.vascular.length + '</summary>' + miniHTML(p, "vascular", "Vasculaire (ancien)", "#B9474F") + '</details>';
+    return h + '</div>';
+  }
+
+  // Choix d'une lésion (indication du tableau YAG + localisation libre)
+  function openVPicker(cur, cb) {
+    var ov = document.createElement("div"); ov.className = "overlay";
+    var sel = cur ? cur.ind : null;
+    function draw() {
+      ov.innerHTML = '<div class="glass modal picker"><h2>' + (cur ? "Modifier la lésion" : "Ajouter une lésion vasculaire") + '</h2>' +
+        V_GROUPS.map(function (g) {
+          return '<div class="pfam"><h4><span class="dot" style="background:' + g[2] + '"></span>' + g[1] + '</h4><div class="pitems">' + V_IND.filter(function (x) { return x.g === g[0]; }).map(function (x) {
+            return '<button class="pitem' + (sel === x.k ? " sel" : "") + '" data-vind="' + x.k + '" style="background:' + g[2] + ';color:#fff' + (sel && sel !== x.k ? ";opacity:.45" : "") + '">' + (sel === x.k ? "✓ " : "") + esc(x.n) + '</button>';
+          }).join("") + '</div></div>';
+        }).join("") +
+        (sel ? '<p class="muted" style="margin:6px 2px">Recommandé : ' + esc(vReco(vInd(sel))) + '</p>' : "") +
+        '<div class="mrow" style="margin-top:8px"><div class="field" style="flex:1"><label>Localisation (facultatif)</label><input id="vloc" placeholder="ex. ailes du nez, joue gauche, jambe droite" value="' + esc(cur ? cur.loc || "" : (ov.__loc || "")) + '"></div></div>' +
+        '<div class="mfoot"><button class="btn" id="vcancel">Annuler</button><button class="btn primary" id="vok"' + (sel ? "" : " disabled") + '>' + (cur ? "Enregistrer" : "Ajouter") + '</button></div></div>';
+    }
+    draw(); document.body.appendChild(ov);
+    ov.addEventListener("input", function (e) { if (e.target.id === "vloc") ov.__loc = e.target.value; });
+    ov.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-vind]");
+      if (b) { ov.__loc = (document.getElementById("vloc") || {}).value || ov.__loc || ""; sel = b.getAttribute("data-vind"); if (cur) cur = Object.assign({}, cur, { loc: ov.__loc }); return draw(); }
+      if (e.target.id === "vcancel" || e.target === ov) return ov.remove();
+      if (e.target.id === "vok" && sel) { var loc = (document.getElementById("vloc").value || "").trim(); ov.remove(); cb({ ind: sel, loc: loc }); }
+    });
+  }
+
+  function openVSession(p, sid) {
+    vSes(p);
+    var orig = sid ? p.vses.find(function (s) { return s.id === sid; }) : null;
+    var s = orig ? JSON.parse(JSON.stringify(orig)) : { id: Importer.uid(), date: today(), remark: "", treat: {} };
+    var ov = document.createElement("div"); ov.className = "overlay";
+    document.body.appendChild(ov);
+    function chips(name, lid, vals, cur, recoFn) {
+      var list = vals.slice(); if (cur != null && list.map(String).indexOf(String(cur)) < 0) list.push(cur);
+      return '<div class="chips">' + list.map(function (v) {
+        return '<button class="chip' + (recoFn && recoFn(v) ? " rec" : " norec") + (String(v) === String(cur) ? " on" : "") + '" data-vset="' + name + '" data-l="' + lid + '" data-v="' + esc(v) + '">' + esc(v === "single" ? "single" : v) + '</button>';
+      }).join("") + '</div>';
+    }
+    function card(l) {
+      var ind = vInd(l.ind), t = s.treat[l.id], on = !!t, lt = lastVTreat(p, l.id, s.id);
+      var hint = on ? "" : (lt ? "dernière fois : " + fmtDate(lt.date) + " · " + [lt.t.spot, lt.t.pulse && lt.t.pulse + " ms", lt.t.fluence && lt.t.fluence + " J", lt.t.freq, lt.t.air != null && "air " + lt.t.air].filter(Boolean).join(" · ") : "jamais traitée");
+      var v = on ? (ind.v.find(function (x) { return String(x.spot) === String(t.spot); }) || ind.v[0] || { flu: [0, 0], pulse: null }) : null;
+      return '<div class="zcard' + (on ? " on" : "") + '"><div class="top" data-vtoggle="' + l.id + '"><span class="dot" style="width:14px;height:14px;background:' + vColor(ind) + '"></span><span class="lbl">' + esc(vLabel(l)) + '</span><span class="hint">' + esc(hint) + '</span><span class="switch"></span></div>' +
+        (on ? '<div class="body"><div class="vreco">Recommandé : ' + esc(vReco(ind)) + (ind.note ? "<br>" + esc(ind.note) : "") + '</div>' +
+          '<div class="ctl"><span>Spot mm</span>' + chips("spot", l.id, V_SPOT, t.spot, function (x) { return ind.v.some(function (y) { return String(y.spot) === String(x); }); }) + '</div>' +
+          '<div class="ctl"><span>Pulse ms</span>' + chips("pulse", l.id, V_PULSE, t.pulse, function (x) { return v && inR(x, v.pulse); }) + '</div>' +
+          '<div class="ctl"><span>Fluence J/cm²</span>' + chips("fluence", l.id, vFluList(ind), t.fluence, function (x) { return v && inR(x, v.flu); }) + '</div>' +
+          '<div class="ctl"><span>Fréquence</span>' + chips("freq", l.id, V_FREQ, t.freq, function (x) { return v && v.freq ? inR(x, v.freq) : x === "single"; }) + '</div>' +
+          '<div class="ctl"><span>Air froid</span>' + chips("air", l.id, V_AIR, t.air, function (x) { return inR(x, ind.air); }) + '</div>' +
+          '<div class="ctl"><span>Tirs</span><input class="vtirs" type="number" min="0" step="10" data-vtirs="' + l.id + '" value="' + esc(t.tirs == null ? "" : t.tirs) + '" placeholder="facultatif"></div>' +
+          '</div>' : "") + '</div>';
+    }
+    function draw() {
+      ov.innerHTML = '<div class="glass modal"><h2>' + (orig ? "Séance vasculaire du " + fmtDate(orig.date) : "Nouvelle séance vasculaire") + ' · ' + esc(p.name) + '</h2>' +
+        '<div class="vwarn"><b>YAG 1064 nm</b> : maintenir l\'appui 2 secondes et <b>vérifier l\'écran noir YAG 1064 nm avant de régler</b>. 1 passage, pas de stacking (sauf couperose). Traiter d\'abord les vaisseaux les plus larges, espacer les tirs de 2–3 mm. Un « pop » ou des ecchymoses : pulse souvent trop court.</div>' +
+        '<div class="mrow"><div class="field"><label>Date</label><input type="date" id="vdate" value="' + esc(s.date || "") + '"></div><div class="field" style="flex:1"><label>Remarque</label><input id="vrem" value="' + esc(s.remark) + '" placeholder="réaction, purpura, zone partielle…"></div></div>' +
+        (p.vles.length ? p.vles.map(card).join("") : '<p class="muted">Aucune lésion pour l\'instant.</p>') +
+        '<button class="addzone" id="vaddl" style="margin-top:6px">＋ Ajouter une lésion</button>' +
+        '<div class="mfoot">' + (orig ? '<button class="btn danger ghost" id="vdel">Supprimer la séance</button><div class="spacer"></div>' : "") +
+        '<button class="btn" id="vscancel">Annuler</button><button class="btn primary" id="vsave">Enregistrer</button></div></div>';
+    }
+    draw();
+    ov.addEventListener("input", function (e) {
+      if (e.target.id === "vdate") s.date = e.target.value || null;
+      if (e.target.id === "vrem") s.remark = e.target.value;
+      var tl = e.target.getAttribute("data-vtirs"); if (tl && s.treat[tl]) s.treat[tl].tirs = e.target.value === "" ? null : Number(e.target.value);
+    });
+    ov.addEventListener("click", function (e) {
+      var tg = e.target.closest("[data-vtoggle]");
+      if (tg) {
+        var lid = tg.getAttribute("data-vtoggle"), l = p.vles.find(function (x) { return x.id === lid; });
+        if (s.treat[lid]) delete s.treat[lid];
+        else { var lt = lastVTreat(p, lid, s.id); s.treat[lid] = lt ? Object.assign({}, lt.t, { tirs: null }) : vDefault(vInd(l.ind)); }
+        return draw();
+      }
+      var st = e.target.closest("[data-vset]");
+      if (st) {
+        var k = st.getAttribute("data-vset"), lid2 = st.getAttribute("data-l"), raw = st.getAttribute("data-v");
+        var val = raw === "single" || raw === "3x10" ? raw : parseFloat(raw), t = s.treat[lid2];
+        t[k] = String(t[k]) === String(val) ? null : val;
+        if (k === "spot" && t.spot != null) {   // spot choisi : pulse et fluence recommandés pour ce spot
+          var ind = vInd(p.vles.find(function (x) { return x.id === lid2; }).ind), vv = ind.v.find(function (x) { return String(x.spot) === String(t.spot); });
+          if (vv) { if (!Array.isArray(vv.pulse)) t.pulse = vv.pulse; if (t.fluence == null || !inR(t.fluence, vv.flu)) t.fluence = vv.flu[0]; }
+        }
+        return draw();
+      }
+      if (e.target.id === "vaddl") return openVPicker(null, function (r) { var l = { id: Importer.uid(), ind: r.ind, loc: r.loc }; p.vles.push(l); s.treat[l.id] = vDefault(vInd(l.ind)); draw(); });
+      if (e.target.id === "vscancel" || e.target === ov) { ov.remove(); renderPatient(); return; }
+      if (e.target.id === "vdel") {
+        if (!confirm("Supprimer la séance vasculaire " + (orig.date ? "du " + fmtDate(orig.date) : "sans date") + " ?")) return;
+        p.vses = p.vses.filter(function (x) { return x.id !== s.id; }); ov.remove(); saveSoon(p); renderPatient(); return;
+      }
+      if (e.target.id === "vsave") {
+        if (!s.date && !confirm("Pas de date : enregistrer quand même ?")) return;
+        if (orig) Object.assign(orig, s); else p.vses.push(s);
+        p.vses.sort(function (a, b) { return (a.date || "9999") < (b.date || "9999") ? -1 : 1; });
+        ov.remove(); saveSoon(p); renderPatient(); toast("Séance vasculaire enregistrée");
+      }
+    });
+  }
+
   function miniHTML(p, key, title, color) {
     var rows = p[key];
     return '<div class="sechead"><span class="dot" style="background:' + color + '"></span><h3>' + title + '</h3><span class="count">' + rows.length + '</span><div class="spacer"></div><button class="btn small noprint" data-addmini="' + key + '">＋ Ligne</button></div>' +
@@ -1173,6 +1377,7 @@ if (typeof module !== "undefined") module.exports = Importer;
         setTimeout(function () { var n = document.querySelector(".name"); if (n) n.focus(); }, 50); return;
       }
       if (act === "newsession" && p) return openSession(p, null);
+      if (act === "newvsession" && p) return openVSession(p);
       if (act === "print") return window.print();
       if (act === "delpatient" && p) {
         if (confirm("Supprimer la fiche de " + (p.name || "ce patient") + " ?\n(Une copie est gardée dans le dossier « corbeille ».)")) deletePatient(p).then(function () { go("list"); toast("Fiche supprimée"); });
@@ -1200,6 +1405,12 @@ if (typeof module !== "undefined") module.exports = Importer;
     }
     var az = e.target.closest("[data-addzone]");
     if (az) return openPicker(az.getAttribute("data-addzone"), p.zones.map(function (x) { return x.label; }), function (label) { p.zones.push({ id: Importer.uid(), label: label }); saveSoon(p); renderPatient(); });
+    var vtr = e.target.closest("[data-vsession]"); if (vtr) return openVSession(p, vtr.getAttribute("data-vsession"));
+    if (e.target.closest("[data-addles]")) return openVPicker(null, function (r) { vSes(p); p.vles.push({ id: Importer.uid(), ind: r.ind, loc: r.loc }); saveSoon(p); renderPatient(); });
+    var rml = e.target.closest("[data-rmles]");
+    if (rml) { e.stopPropagation(); var rid = rml.getAttribute("data-rmles"); p.vles = p.vles.filter(function (l) { return l.id !== rid; }); saveSoon(p); return renderPatient(); }
+    var edl = e.target.closest("[data-editles]");
+    if (edl) { var el0 = p.vles.find(function (l) { return l.id === edl.getAttribute("data-editles"); }); return openVPicker(el0, function (r) { el0.ind = r.ind; el0.loc = r.loc; saveSoon(p); renderPatient(); }); }
     var tr = e.target.closest("[data-session]"); if (tr) return openSession(p, tr.getAttribute("data-session"));
     var am = e.target.closest("[data-addmini]");
     if (am) { p[am.getAttribute("data-addmini")].push({ id: Importer.uid(), date: today(), text0: "", settings: "", zones: "" }); saveSoon(p); return renderPatient(); }
