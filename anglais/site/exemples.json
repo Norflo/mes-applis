@@ -315,6 +315,10 @@
 "We found the lost hiker [numb] with cold.",
 "Nous trouvâmes le randonneur perdu, transi de froid."
 ],
+"Omen": [
+"His laziness is a bad [omen] for the future.",
+"Sa paresse n'augure rien de bon pour l'avenir."
+],
 "Onward": [
 "From now [onward], I'll be more careful.",
 "Désormais, je ferai plus attention."
@@ -390,6 +394,10 @@
 "Resume": [
 "The meeting will [resume] after lunch.",
 "La réunion reprendra après le déjeuner."
+],
+"Retrieve": [
+"The ball boy [retrieved] the tennis ball.",
+"Le ramasseur de balles a récupéré la balle de tennis."
 ],
 "Riddle": [
 "Can you solve this [riddle]?",

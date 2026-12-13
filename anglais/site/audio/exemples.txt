@@ -77,6 +77,7 @@ ex-lurk	There is a critter lurking under this rock.
 ex-mild	After a concussion, he suffered mildly from amnesia.
 ex-moat	The castle is surrounded by a moat.
 ex-numb	We found the lost hiker numb with cold.
+ex-omen	His laziness is a bad omen for the future.
 ex-onward	From now onward, I'll be more careful.
 ex-overtake	Never overtake on a bend.
 ex-per	The speed limit is 50 kilometres per hour.
@@ -96,6 +97,7 @@ ex-relapse	The patient had a relapse after a few weeks.
 ex-remnant	These walls are a remnant of the old city.
 ex-resort	Surgery should be the last resort.
 ex-resume	The meeting will resume after lunch.
+ex-retrieve	The ball boy retrieved the tennis ball.
 ex-riddle	Can you solve this riddle?
 ex-ridge	We walked along the mountain ridge.
 ex-ripen	Leave the bananas to ripen for a few days.
