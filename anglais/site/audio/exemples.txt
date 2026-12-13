@@ -101,6 +101,7 @@ ex-remnant	These walls are a remnant of the old city.
 ex-resort	Surgery should be the last resort.
 ex-resume	The meeting will resume after lunch.
 ex-retrieve	The ball boy retrieved the tennis ball.
+ex-rid	I want to get rid of him.
 ex-riddle	Can you solve this riddle?
 ex-ridge	We walked along the mountain ridge.
 ex-ripen	Leave the bananas to ripen for a few days.
