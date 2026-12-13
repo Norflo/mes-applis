@@ -17,9 +17,10 @@ u:[["Juin 2027 (provisoire)","Empress Reborn (将门独后), avec Dylan Wang : i
 [3,"Glory","玉茗茶骨 · 2025-2026","La fille du « Roi du thé » sauve un magistrat déchu ; enquête, affaires et romance.","ok",1],
 [2,"Weaving a Tale of Love","风起霓裳 · 2021","Sous les Tang, une couturière de talent et le jeune lettré Pei Xingjian. Il existe une saison 2.","q",0],
 [1,"The Journey of Legend","2025","Wuxia (aventure et arts martiaux) avec Cheng Yi ; la romance y est moins centrale.","q",0],
-[1,"The Awake","醒来 · 2026","Espionnage à Shanghai en 1941, avec Ou Hao et Feng Shaofeng : elle joue Jin Bao, reine du dancing et agente secrète. Pas de vraie romance centrale, et son personnage meurt à la fin.","sad",0]],
-u:[["Tournage début 2027","南阳升号 (CCTV et Youku) : drama historique dont elle tient le rôle principal, autour de la garde secrète de l'empereur."],
-["Date inconnue","Live in This Moment (此刻的生活) : série moderne."]]},
+[1,"The Awake","醒来 · 2026","Espionnage à Shanghai en 1941, avec Ou Hao et Feng Shaofeng : elle joue Jin Bao, reine du dancing et agente secrète. Pas de vraie romance centrale, et son personnage meurt à la fin.","sad",0],
+[1,"Live in This Moment","此刻的生活 · 2026","Série moderne (30 épisodes) avec Tang Yan et Yu Feihong : cinq femmes à Shanghai ; elle joue Feng Jiajing, mère seule qui fuit un mari tyrannique. Pas de romance centrale. Diffusée depuis le 3 décembre 2026 sur CCTV-8, Tencent Video et WeTV.","q",0]],
+u:[["Tournage prévu vers le Nouvel An chinois 2027","南阳升号 (CCTV et Youku), réalisé par Ju Jueliang : drama historique dont elle tient le rôle principal, autour de la garde secrète de l'empereur et de la route maritime de la soie. Pas encore officialisé par son studio."],
+["Rumeur, non confirmée","清离令, avec Bi Wenjun : enquête historique dont le tournage serait prévu à Hengdian ; aucune annonce officielle."]]},
 {n:"Song Zuer",cn:"宋祖儿",o:"Chine",s:[
 [3,"The Prisoner of Beauty","折腰 · 2025","Un mariage politique entre ennemis qui devient un grand amour.","ok",0]],
 u:[["Annoncé fin 2026, pas encore de date","表妹万福, avec Chen Xinhai (Tencent) : sous les Ming, elle épouse par contrat son cousin pour échapper à un mariage forcé, et l'amour vient ensuite. Même autrice que The Prisoner of Beauty."],
