@@ -127,9 +127,10 @@ h3{font:800 13px Nunito,sans-serif;color:hsl(var(--h) 60% 50%);margin:14px 0 4px
 <div class="edb"><button id="edOther">Autre photo</button><button id="edNo">Annuler</button><button class="go" id="edOk">Valider</button></div>
 </div>
 <main class="band list" id="list" style="padding-top:0"></main>
-<footer class="band foot">Informations vérifiées le 30 novembre 2026. Les dates des séries à venir sont provisoires.</footer>
+<footer class="band foot">Informations vérifiées le <span id="maj">13 décembre 2026</span>. Les dates des séries à venir sont provisoires.</footer>
 <script>
 {
+let MAJ="13 décembre 2026";
 let A=[
 {n:"Meng Ziyi",cn:"孟子义",o:"Chine · votre préférée",s:[
 [3,"Blossom","九重紫 · 2024","Dou Zhao renaît dans sa jeunesse et réécrit son destin avec Song Mo.","ok",1],
@@ -309,10 +310,12 @@ if(c==='"'){q=c;o+=c;i++;continue}
 if(/[A-Za-z_]/.test(c)){let j=i;while(j<src.length&&/\w/.test(src[j]))j++;const w=src.slice(i,j);let k=j;while(src[k]===" ")k++;o+=src[k]===":"?JSON.stringify(w):w;i=j;continue}
 o+=c;i++}return JSON.parse(o)}
 const okData=d=>Array.isArray(d)&&d.length>0&&d.every(a=>a&&typeof a.n==="string"&&Array.isArray(a.s)&&Array.isArray(a.u));
-try{const c=JSON.parse(localStorage.getItem("dramas-data")||"null");if(okData(c))A=c}catch(e){}
+try{const c=JSON.parse(localStorage.getItem("dramas-data")||"null");if(okData(c))A=c;const mj=localStorage.getItem("dramas-maj");if(mj)MAJ=mj}catch(e){}
+const montrerMaj=()=>{const e=document.getElementById("maj");if(e)e.textContent=MAJ};montrerMaj();
 function majDonnees(){if(!window.AndroidApp)return;
 fetch("https://raw.githubusercontent.com/Norflo/mes-applis/main/dramas/site/index.html?t="+Date.now(),{cache:"no-store"})
-.then(r=>r.ok?r.text():null).then(t=>{if(!t)return;const m=t.match(/(?:const|let) A=(\[[\s\S]*?\n\]);/);if(!m)return;
+.then(r=>r.ok?r.text():null).then(t=>{if(!t)return;const mm=t.match(/let MAJ="([^"<>]{1,40})";/);if(mm&&mm[1]!==MAJ){MAJ=mm[1];try{localStorage.setItem("dramas-maj",MAJ)}catch(e){}montrerMaj()}
+const m=t.match(/(?:const|let) A=(\[[\s\S]*?\n\]);/);if(!m)return;
 const d=litteral(m[1]);if(!okData(d))return;const j=JSON.stringify(d);if(j===JSON.stringify(A))return;
 A=d;try{localStorage.setItem("dramas-data",j)}catch(e){}render()}).catch(()=>{})}
 
