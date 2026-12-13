@@ -130,7 +130,7 @@ h3{font:800 13px Nunito,sans-serif;color:hsl(var(--h) 60% 50%);margin:14px 0 4px
 <footer class="band foot">Informations vérifiées le 30 novembre 2026. Les dates des séries à venir sont provisoires.</footer>
 <script>
 {
-const A=[
+let A=[
 {n:"Meng Ziyi",cn:"孟子义",o:"Chine · votre préférée",s:[
 [3,"Blossom","九重紫 · 2024","Dou Zhao renaît dans sa jeunesse et réécrit son destin avec Song Mo.","ok",1],
 [3,"Tigers Sniff the Rose","尚公主 · 2026","Une princesse et un lettré de condition modeste, entre intrigues de cour et amour.","ok",1],
@@ -299,7 +299,25 @@ let qt=0;document.getElementById("q").addEventListener("input",e=>{clearTimeout(
 window.appBack=()=>{if(E){closeEd();return true}const q=document.getElementById("q");if(q.value){q.value="";Q="";render();return true}return false};
 tog("fHide","hide");tog("fTop","top");tog("fUp","up");
 pick.addEventListener("change",async()=>{const f=pick.files&&pick.files[0];if(!f||!target)return;try{const src=await original(f);await openEd(target,src,null,true)}catch(e){}});
+
+/* Mise à jour automatique des données : dans l'APK, à chaque ouverture, l'appli relit la liste
+   des dramas dans le dépôt GitHub (dramas/site/index.html) ; plus besoin de réinstaller l'APK
+   quand seules les séries changent. La dernière liste reçue est gardée pour l'usage hors ligne. */
+function litteral(src){let o="",i=0,q=null;while(i<src.length){const c=src[i];
+if(q){o+=c;if(c==="\\"){o+=src[i+1]||"";i+=2;continue}if(c===q)q=null;i++;continue}
+if(c==='"'){q=c;o+=c;i++;continue}
+if(/[A-Za-z_]/.test(c)){let j=i;while(j<src.length&&/\w/.test(src[j]))j++;const w=src.slice(i,j);let k=j;while(src[k]===" ")k++;o+=src[k]===":"?JSON.stringify(w):w;i=j;continue}
+o+=c;i++}return JSON.parse(o)}
+const okData=d=>Array.isArray(d)&&d.length>0&&d.every(a=>a&&typeof a.n==="string"&&Array.isArray(a.s)&&Array.isArray(a.u));
+try{const c=JSON.parse(localStorage.getItem("dramas-data")||"null");if(okData(c))A=c}catch(e){}
+function majDonnees(){if(!window.AndroidApp)return;
+fetch("https://raw.githubusercontent.com/Norflo/mes-applis/main/dramas/site/index.html?t="+Date.now(),{cache:"no-store"})
+.then(r=>r.ok?r.text():null).then(t=>{if(!t)return;const m=t.match(/(?:const|let) A=(\[[\s\S]*?\n\]);/);if(!m)return;
+const d=litteral(m[1]);if(!okData(d))return;const j=JSON.stringify(d);if(j===JSON.stringify(A))return;
+A=d;try{localStorage.setItem("dramas-data",j)}catch(e){}render()}).catch(()=>{})}
+
 render();
+majDonnees();
 openDB().then(async d=>{db=d;try{if(db){const t=db.transaction("photos").objectStore("photos");const ks=await new Promise(r=>{const q=t.getAllKeys();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});const vs=await new Promise(r=>{const q=db.transaction("photos").objectStore("photos").getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});ks.forEach((k,i)=>P[k]=vs[i])}else{P=JSON.parse(localStorage.getItem("dramas-photos")||"{}")}}catch(e){}if(Object.keys(P).length)render()});
 requestAnimationFrame(()=>setTimeout(()=>document.body.classList.add("ready"),1200));
 }
