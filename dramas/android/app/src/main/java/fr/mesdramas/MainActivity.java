@@ -127,6 +127,13 @@ public class MainActivity extends Activity {
 
     /** Fonctions appelées par la page. */
     class Bridge {
+        /** Version installée (ex. « 1.12 »), affichée en bas de l'appli. */
+        @JavascriptInterface
+        public String version() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+            catch (Exception e) { return ""; }
+        }
+
         /** Cherche le visage principal ; répond par window.__face(id, json) (json vide : aucun visage). */
         @JavascriptInterface
         public void detectFace(final int id, final String dataUrl) {

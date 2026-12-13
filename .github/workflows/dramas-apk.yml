@@ -1,4 +1,5 @@
 # Appli « Mes dramas » (dossier dramas/) : fabrique l'APK et le publie dans la release « dramas ».
+# Les données (dramas/site/data.js) ne déclenchent pas de nouvel APK : l'appli les relit sur GitHub.
 # Lien de téléchargement direct :
 #   https://github.com/Norflo/mes-applis/releases/download/dramas/MesDramas.apk
 name: Mes dramas - APK
@@ -6,7 +7,7 @@ name: Mes dramas - APK
 on:
   push:
     branches: [main]
-    paths: ["dramas/**", ".github/workflows/dramas-apk.yml"]
+    paths: ["dramas/**", "!dramas/site/data.js", ".github/workflows/dramas-apk.yml"]
   workflow_dispatch:
 
 permissions:
