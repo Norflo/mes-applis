@@ -95,6 +95,7 @@ ex-pull-up	He pulled up the weeds and threw them away.
 ex-quell	The government tried to quell the protests.
 ex-quote	Can you give me a quote for the repairs?
 ex-reach-out	Feel free to reach out if you have any questions.
+ex-reap	As ye sow, so shall ye reap.
 ex-redeem	You can redeem this voucher in any of our stores.
 ex-relapse	The patient had a relapse after a few weeks.
 ex-remnant	These walls are a remnant of the old city.
@@ -104,6 +105,7 @@ ex-retrieve	The ball boy retrieved the tennis ball.
 ex-rid	I want to get rid of him.
 ex-riddle	Can you solve this riddle?
 ex-ridge	We walked along the mountain ridge.
+ex-rip	The taxi guy wanted to rip me off.
 ex-ripen	Leave the bananas to ripen for a few days.
 ex-roundabout	Take the second exit at the roundabout.
 ex-sample	The nurse took a blood sample.
