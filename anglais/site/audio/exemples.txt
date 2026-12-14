@@ -137,6 +137,7 @@ ex-steady	Hold the ladder steady, please.
 ex-stem	He dropped his wineglass and broke its stem.
 ex-stern	The teacher gave him a stern look.
 ex-still	Keep still while I take the picture.
+ex-stove	We have bought a new, rather expensive stove.
 ex-strain	Looking at a screen all day puts a strain on your eyes.
 ex-strife	The country was torn apart by civil strife.
 ex-stroll	Let's go for a stroll in the park.
