@@ -35,6 +35,7 @@ ex-file-a-motion	The lawyer will file a motion to dismiss the case.
 ex-fledgling	It's a fledgling company with only five employees.
 ex-foam	I'd like a cappuccino with extra foam.
 ex-forehead	She kissed him on the forehead.
+ex-foresight	Whatever you do, do it with foresight, focusing on the result.
 ex-forfeit	If you cancel now, you'll forfeit your deposit.
 ex-forsake	Do not forsake me, oh my darling.
 ex-foster	The program aims to foster cooperation between schools.
