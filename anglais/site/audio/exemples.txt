@@ -109,6 +109,7 @@ ex-riddle	Can you solve this riddle?
 ex-ridge	We walked along the mountain ridge.
 ex-rift	My granddaughter's behaviour has caused a rift in our family.
 ex-rip	The taxi guy wanted to rip me off.
+ex-ripe	The apples are not yet ripe for harvest.
 ex-ripen	Leave the bananas to ripen for a few days.
 ex-roundabout	Take the second exit at the roundabout.
 ex-sample	The nurse took a blood sample.
