@@ -459,6 +459,10 @@
 "The train is running behind [schedule].",
 "Le train est en retard sur l'horaire prévu."
 ],
+"Scorch": [
+"Today is [scorching] hot, so dress light.",
+"Il fait une chaleur torride aujourd'hui, alors habille-toi légèrement."
+],
 "Scramble": [
 "I'll have [scrambled] eggs, please.",
 "Je prendrai des œufs brouillés, s'il vous plaît."

@@ -113,6 +113,7 @@ ex-ripen	Leave the bananas to ripen for a few days.
 ex-roundabout	Take the second exit at the roundabout.
 ex-sample	The nurse took a blood sample.
 ex-schedule	The train is running behind schedule.
+ex-scorch	Today is scorching hot, so dress light.
 ex-scramble	I'll have scrambled eggs, please.
 ex-seek	You should seek medical advice.
 ex-seep	Water was seeping through the ceiling.
