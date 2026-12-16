@@ -315,6 +315,10 @@
 "There is a critter [lurking] under this rock.",
 "Il y a une bestiole qui se cache sous cette pierre."
 ],
+"Mansion": [
+"Compared to our house, yours is a [mansion].",
+"Comparée à notre maison, la vôtre est un manoir."
+],
 "Mild": [
 "After a concussion, he suffered [mildly] from amnesia.",
 "Après une commotion cérébrale, il a légèrement souffert d'amnésie."
