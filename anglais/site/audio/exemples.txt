@@ -76,6 +76,7 @@ ex-lazy	I always feel lazy on Sunday mornings.
 ex-leftover	We had leftover pizza for lunch.
 ex-lest	He worked hard lest he should fail.
 ex-locker-room	The players are in the locker room.
+ex-lofty	We have lofty ambitions for this project.
 ex-loiter	Please don't loiter in front of the store.
 ex-lurk	There is a critter lurking under this rock.
 ex-mansion	Compared to our house, yours is a mansion.
