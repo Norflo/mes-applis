@@ -1,6 +1,6 @@
 // Données de l'appli « Mes dramas » : date de dernière vérification et liste des actrices.
 // L'APK relit ce fichier sur GitHub à chaque ouverture : le modifier suffit, rien à réinstaller.
-let MAJ="13 décembre 2026";
+let MAJ="20 décembre 2026";
 let A=[
 {n:"Meng Ziyi",cn:"孟子义",o:"Chine · votre préférée",s:[
 [3,"Blossom","九重紫 · 2024","Dou Zhao renaît dans sa jeunesse et réécrit son destin avec Song Mo.","ok",1],
@@ -9,8 +9,8 @@ let A=[
 [2,"The Princess's Gambit","桃花映江山 · 2025","Une princesse déchue est mariée de force à un Premier ministre corrompu ; ils se découvrent un but commun.","q",1],
 [1,"Ever Night","将夜 · 2018","Rôle marquant de guerrière, mais la grande romance concerne d'autres personnages. Univers fantasy.","q",0],
 [1,"Immortal Samsara","沉香如屑 · 2022","Romance fantasy ; elle y joue Zhi Xi, la grande sœur de l'héroïne.","q",0]],
-u:[["Juin 2027 (provisoire)","Empress Reborn (将门独后), avec Dylan Wang : impératrice déchue qui renaît et se venge. Tournage terminé, bande-annonce sortie."],
-["Date inconnue","一手摘星一手捶地 (Mango TV) : princesse régente amnésique, intrigues de cour sur un ton humoristique."],
+u:[["Juin 2027 (provisoire)","Empress Reborn (将门独后), avec Dylan Wang (Tencent) : impératrice déchue qui renaît et se venge. Tournage terminé, bande-annonce sortie ; inscrit le 16/12 dans la programmation internationale 2027 de Tencent (WeTV)."],
+["Date inconnue","Have It All (一手摘星一手捶地, Hunan TV et Mango TV) : princesse régente amnésique, intrigues de cour sur un ton humoristique."],
 ["Date inconnue","Beautiful Lantern Festival (上元锦绣) : romance historique tournée en 2022."],
 ["Date inconnue","The Great Pei (了不起的裴千户), avec Gao Hanyu : enquête historique et action."]]},
 {n:"Gulnazar",cn:"古力娜扎",o:"Chine",s:[
