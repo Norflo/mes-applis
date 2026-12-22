@@ -2,6 +2,7 @@ ex-acquaint	Are you acquainted with my sister?
 ex-act-up	The kids always act up when they're tired.
 ex-acting	She is the acting director while he's away.
 ex-actually	I thought it would be easy, but it's actually quite hard.
+ex-afford	How can you afford something like this?
 ex-amidst	Amidst all the chaos, she stayed calm.
 ex-appoint	She was appointed head of the department.
 ex-area	This is my area of expertise.
