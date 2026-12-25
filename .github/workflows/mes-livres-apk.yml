@@ -1,0 +1,100 @@
+# Appli « Mes livres » (dossier livres/) : Readest (logiciel libre, licence AGPL-3.0, https://github.com/readest/readest)
+# modifié pour s'ouvrir directement sur la bibliothèque du NAS. Publié dans la release « livres ».
+# Lien : https://github.com/Norflo/mes-applis/releases/download/livres/MesLivres.apk
+name: Mes livres - APK
+
+on:
+  push:
+    branches: [main]
+    paths: ["livres/**", ".github/workflows/mes-livres-apk.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: livres-apk
+  cancel-in-progress: true
+
+env:
+  # Version de Readest sur laquelle les modifications ont été vérifiées.
+  READEST: 25d01ab1070c88f58c8caf5a72f30ce486211b96
+  NDK: 28.2.13676358
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            livres
+            .github
+      - name: Code de Readest
+        run: |
+          git init -q readest && cd readest
+          git remote add origin https://github.com/readest/readest
+          git fetch -q --depth 1 origin "$READEST" && git checkout -q FETCH_HEAD
+          git submodule update --init --recursive --depth 1
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: readest/package.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+      - run: sdkmanager "ndk;$NDK"
+      - run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: readest
+      - name: Dépendances
+        working-directory: readest
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @readest/readest-app setup-vendors
+          printf 'NEXT_PUBLIC_APP_PLATFORM=tauri\nNEXT_PUBLIC_DISABLE_UPDATER=true\n' > apps/readest-app/.env.local
+
+      - name: Clé de signature commune (secrets ANGLAIS_KEYSTORE_B64 et ANGLAIS_KEYSTORE_PASSWORD)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANGLAIS_KEYSTORE_B64 }}
+        run: |
+          [ -n "$KEYSTORE_B64" ] || { echo "::error::Secret ANGLAIS_KEYSTORE_B64 manquant."; exit 1; }
+          echo "$KEYSTORE_B64" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/app.jks"
+
+      - name: Modifications et compilation
+        working-directory: readest/apps/readest-app
+        env:
+          MDP: ${{ secrets.ANGLAIS_KEYSTORE_PASSWORD }}
+        run: |
+          export NDK_HOME="$ANDROID_HOME/ndk/$NDK"
+          rm -rf src-tauri/gen/android
+          pnpm tauri android init
+          pnpm tauri icon ../../data/icons/readest-book.png
+          git checkout .
+          python3 "$GITHUB_WORKSPACE/livres/modifie.py" "$GITHUB_WORKSPACE/readest"
+          sed -i -E 's#(<string name="(app_name|main_activity_title)">)[^<]*#\1Mes livres#' src-tauri/gen/android/app/src/main/res/values/strings.xml
+          alias=$(keytool -list -keystore "$RUNNER_TEMP/app.jks" -storepass "$MDP" | sed -n 's/,.*PrivateKeyEntry.*//p' | head -1)
+          printf 'keyAlias=%s\npassword=%s\nstoreFile=%s\n' "$alias" "$MDP" "$RUNNER_TEMP/app.jks" > src-tauri/gen/android/keystore.properties
+          pnpm tauri android build -t aarch64 --apk
+          cp src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk "$GITHUB_WORKSPACE/MesLivres.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MesLivres
+          path: MesLivres.apk
+
+      - name: Publication (release « livres »)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete livres --yes --cleanup-tag 2>/dev/null || true
+          gh release create livres MesLivres.apk --title "Mes livres (version ${{ github.run_number }})" --latest=false \
+            --notes "Readest modifié (licence AGPL-3.0, code d'origine : https://github.com/readest/readest, modifications : dossier livres/). Téléchargez MesLivres.apk et ouvrez-le sur le téléphone."
