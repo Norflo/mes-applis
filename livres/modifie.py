@@ -73,7 +73,7 @@ change('src/app/opds/components/Navigation.tsx', ("""  useEffect(() => {
 
 # 5) Page d'accueil : lectures en cours, rubriques en pastilles, genres en tuiles de couleur ; lettres en petite grille.
 change('src/app/opds/components/FeedView.tsx',
-  ("import { NavigationCard } from './NavigationCard';\n", "import { NavigationCard } from './NavigationCard';\nimport { GrilleLettres, LecturesEnCours, RayonRubriques, sontDesLettres } from './MesLivres';\n"),
+  ("import { NavigationCard } from './NavigationCard';\n", "import { NavigationCard } from './NavigationCard';\nimport { ALaUne, GrilleLettres, LecturesEnCours, RayonRubriques, sontDesLettres } from './MesLivres';\n"),
   ("  listView?: boolean;\n}\n\nconst gridClassName", "  listView?: boolean;\n  accueil?: boolean;\n}\n\nconst gridClassName"),
   ("  listView = false,\n}: FeedViewProps) {", "  listView = false,\n  accueil = false,\n}: FeedViewProps) {"),
   ("""            <section className='opds-navigation shrink-0 pb-6'>
@@ -91,6 +91,15 @@ change('src/app/opds/components/FeedView.tsx',
 """),
   ("""          {/* Groups */}
 """, """          {accueil && !listView && <LecturesEnCours />}
+          {accueil && !listView && (
+            <ALaUne
+              groupes={feed.groups}
+              baseURL={baseURL}
+              resolveURL={resolveURL}
+              onPublicationSelect={onPublicationSelect}
+              onGenerateCachedImageUrl={onGenerateCachedImageUrl}
+            />
+          )}
 
           {/* Groups */}
 """),
@@ -104,9 +113,11 @@ change('src/app/opds/components/FeedView.tsx',
                       baseURL={baseURL}
                       resolveURL={resolveURL}
                       onNavigate={onNavigate}
+                      onGenerateCachedImageUrl={onGenerateCachedImageUrl}
                     />
                   ) : useCarousel ? (
-"""))
+"""),
+  ("<div data-carousel-item className='w-32 pe-4'>", "<div data-carousel-item className={accueil ? 'w-40 pe-4' : 'w-32 pe-4'}>"))
 change('src/app/opds/page.tsx', ("            listView={listView}\n          />", "            listView={listView}\n            accueil={!!state.startURL && state.currentURL === state.startURL}\n          />"))
 
 # 6) Fiche d'ajout déjà remplie : il ne reste que l'identifiant et le mot de passe.

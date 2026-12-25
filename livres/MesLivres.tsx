@@ -3,9 +3,11 @@
 import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import BookCover from '@/components/BookCover';
+import { CachedImage } from '@/components/CachedImage';
+import { getOPDSLocalizedText, personNames } from '@/services/opds/metadata';
 import { useLibraryStore } from '@/store/libraryStore';
 import { navigateToReader } from '@/utils/nav';
-import { type OPDSCatalog, type OPDSNavigationItem, SYMBOL } from '@/types/opds';
+import { type OPDSCatalog, type OPDSGroup, type OPDSNavigationItem, SYMBOL } from '@/types/opds';
 
 /** L'adresse interne du premier catalogue enregistré. */
 export const adresseCatalogue = (catalogues?: OPDSCatalog[]) => {
@@ -19,6 +21,8 @@ interface RubriquesProps {
   resolveURL: (url: string, base: string) => string;
   onNavigate: (url: string) => void;
 }
+
+type ImageUrl = (url: string, cacheVersion?: string) => Promise<string>;
 
 const COULEURS: Record<string, [string, string]> = {
   'Science-fiction': ['#2563eb', '#0f172a'],
@@ -42,6 +46,16 @@ const AUTRES: [string, string][] = [
   ['#475569', '#0f172a'],
 ];
 
+const PASTILLES = [
+  '#7c3aed, #4c1d95',
+  '#0891b2, #164e63',
+  '#ea580c, #7c2d12',
+  '#ca8a04, #713f12',
+  '#db2777, #831843',
+  '#059669, #064e3b',
+  '#2563eb, #1e3a8a',
+];
+
 const separe = (titre: string) => {
   const i = titre.indexOf(' ');
   return i > 0 && !/^[\p{L}\d]/u.test(titre)
@@ -55,12 +69,13 @@ export function RayonRubriques({
   baseURL,
   resolveURL,
   onNavigate,
-}: RubriquesProps & { genres: boolean }) {
+  onGenerateCachedImageUrl,
+}: RubriquesProps & { genres: boolean; onGenerateCachedImageUrl: ImageUrl }) {
   return (
     <div
       className={
         genres
-          ? 'no-scrollbar grid auto-cols-[8.5rem] grid-flow-col grid-rows-2 gap-3 overflow-x-auto px-4 pb-1'
+          ? 'no-scrollbar grid auto-cols-[10.5rem] grid-flow-col grid-rows-2 gap-3 overflow-x-auto px-4 pb-1'
           : 'no-scrollbar flex gap-2 overflow-x-auto px-4 pb-1'
       }
     >
@@ -73,7 +88,8 @@ export function RayonRubriques({
               key={item.href}
               type='button'
               onClick={ouvre}
-              className='bg-base-200 hover:bg-base-300 eink-bordered flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium'
+              style={{ background: `linear-gradient(135deg, ${PASTILLES[i % PASTILLES.length]})` }}
+              className='flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold text-white shadow-sm active:scale-[0.98]'
             >
               <span aria-hidden='true'>{icone}</span>
               {nom}
@@ -81,19 +97,37 @@ export function RayonRubriques({
           );
         }
         const [clair, fonce] = COULEURS[nom] ?? AUTRES[i % AUTRES.length]!;
+        // Le NAS joint à chaque genre le numéro d'un livre : sa vraie couverture illustre la tuile.
+        const livre = [item.rel ?? []].flat().find((x) => x.startsWith('vignette-'));
         return (
           <button
             key={item.href}
             type='button'
             onClick={ouvre}
             style={{ background: `linear-gradient(135deg, ${clair}, ${fonce})` }}
-            className='relative h-20 overflow-hidden rounded-xl p-3 text-start text-white shadow-sm active:scale-[0.98]'
+            className='relative h-24 overflow-hidden rounded-xl p-3 text-start text-white shadow-sm active:scale-[0.98]'
           >
-            <span className='block text-sm leading-tight font-bold'>{nom}</span>
+            <span className='block max-w-[6rem] text-[0.95rem] leading-tight font-bold'>{nom}</span>
             <span className='mt-0.5 block text-xs text-white/75'>{item[SYMBOL.SUMMARY]}</span>
-            <span aria-hidden='true' className='absolute end-1 -bottom-1 text-3xl opacity-80'>
-              {icone}
-            </span>
+            {livre ? (
+              <span
+                aria-hidden='true'
+                className='absolute -end-2 top-4 block h-24 w-16 rotate-12 overflow-hidden rounded-sm shadow-lg'
+              >
+                <CachedImage
+                  src={resolveURL(`/opds/vignette/${livre.slice(9)}`, baseURL)}
+                  alt=''
+                  fill
+                  className='object-cover'
+                  sizes='64px'
+                  onGenerateCachedImageUrl={onGenerateCachedImageUrl}
+                />
+              </span>
+            ) : (
+              <span aria-hidden='true' className='absolute end-1 -bottom-1 text-3xl opacity-80'>
+                {icone}
+              </span>
+            )}
           </button>
         );
       })}
@@ -157,6 +191,83 @@ export function LecturesEnCours() {
               </div>
               <span className='mt-1 line-clamp-1 text-sm font-semibold'>{livre.title}</span>
               <span className='text-base-content/60 block text-xs'>{lu} % lu</span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/** Grandes affiches en tête de page : les mieux notés du jour, sur un fond tiré de leur couverture. */
+export function ALaUne({
+  groupes,
+  baseURL,
+  resolveURL,
+  onPublicationSelect,
+  onGenerateCachedImageUrl,
+}: {
+  groupes?: OPDSGroup[];
+  baseURL: string;
+  resolveURL: (url: string, base: string) => string;
+  onPublicationSelect: (groupIndex: number, itemIndex: number) => void;
+  onGenerateCachedImageUrl: ImageUrl;
+}) {
+  const rang = groupes?.findIndex((g) => /mieux notés/i.test(g.metadata?.title || '')) ?? -1;
+  const livres = groupes?.[rang]?.publications?.slice(0, 6) ?? [];
+  if (livres.length === 0) return null;
+  return (
+    <section className='mb-7 shrink-0'>
+      <div className='no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-4'>
+        {livres.map((livre, i) => {
+          const entier = getOPDSLocalizedText(livre.metadata?.title) || '';
+          const [titre, note] = entier.split(' ★ ');
+          const adresse = livre.images?.[0]?.href;
+          const image = adresse ? resolveURL(adresse, baseURL) : null;
+          return (
+            <button
+              key={livre.metadata?.id ?? entier}
+              type='button'
+              onClick={() => onPublicationSelect(rang, i)}
+              className='relative h-56 w-[88%] max-w-md shrink-0 snap-center overflow-hidden rounded-2xl bg-neutral-800 text-start text-white shadow-lg'
+            >
+              <span aria-hidden='true' className='absolute -inset-10 blur-2xl'>
+                <CachedImage
+                  src={image}
+                  alt=''
+                  fill
+                  className='object-cover'
+                  sizes='100px'
+                  onGenerateCachedImageUrl={onGenerateCachedImageUrl}
+                />
+              </span>
+              <span className='absolute inset-0 bg-gradient-to-r from-black/35 to-black/65' />
+              <span className='relative flex h-full items-center gap-4 p-4'>
+                <span className='relative block h-48 w-[8.2rem] shrink-0 overflow-hidden rounded-md shadow-2xl'>
+                  <CachedImage
+                    src={image}
+                    alt=''
+                    fill
+                    className='object-cover'
+                    sizes='132px'
+                    onGenerateCachedImageUrl={onGenerateCachedImageUrl}
+                  />
+                </span>
+                <span className='min-w-0 flex-1'>
+                  <span className='block text-[0.7rem] font-semibold tracking-wider text-white/80 uppercase'>
+                    À la une
+                  </span>
+                  <span className='mt-1 line-clamp-4 text-lg leading-tight font-bold'>{titre}</span>
+                  <span className='mt-1 line-clamp-1 text-sm text-white/85'>
+                    {personNames(livre.metadata?.author).join(', ')}
+                  </span>
+                  {note && (
+                    <span className='mt-3 inline-block rounded-full bg-amber-400 px-3 py-1 text-sm font-bold text-black'>
+                      ★ {note}
+                    </span>
+                  )}
+                </span>
+              </span>
             </button>
           );
         })}
