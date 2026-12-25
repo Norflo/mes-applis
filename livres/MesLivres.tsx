@@ -172,7 +172,7 @@ export function LecturesEnCours() {
   return (
     <section className='mb-6 shrink-0'>
       <h2 className='mb-2 px-4 text-lg font-bold'>📖 Reprendre la lecture</h2>
-      <div className='no-scrollbar flex gap-4 overflow-x-auto px-4 pb-1'>
+      <div className='no-scrollbar flex gap-3 overflow-x-auto px-4 pb-1'>
         {livres.map((livre) => {
           const [page, total] = livre.progress!;
           const lu = total > 0 ? Math.min(100, Math.round((page / total) * 100)) : 0;
@@ -181,16 +181,30 @@ export function LecturesEnCours() {
               key={livre.hash}
               type='button'
               onClick={() => navigateToReader(router, [livre.hash])}
-              className='w-28 shrink-0 text-start'
+              className={`bg-base-200 eink-bordered flex h-32 shrink-0 items-center gap-4 overflow-hidden rounded-2xl p-3 text-start shadow-sm ${
+                livres.length === 1 ? 'w-full' : 'w-[85%] max-w-sm'
+              }`}
             >
-              <div className='relative aspect-28/41 w-full overflow-hidden rounded-sm shadow-md'>
+              <span className='relative block h-26 w-[4.45rem] shrink-0 overflow-hidden rounded-sm shadow-md'>
                 <BookCover book={livre} mode='grid' />
-              </div>
-              <div className='bg-base-300 mt-2 h-1 w-full overflow-hidden rounded-full'>
-                <div className='bg-primary h-full' style={{ width: `${lu}%` }} />
-              </div>
-              <span className='mt-1 line-clamp-1 text-sm font-semibold'>{livre.title}</span>
-              <span className='text-base-content/60 block text-xs'>{lu} % lu</span>
+              </span>
+              <span className='min-w-0 flex-1'>
+                <span className='line-clamp-2 text-base leading-tight font-bold'>
+                  {livre.title.split(' ★ ')[0]}
+                </span>
+                <span className='text-base-content/60 mt-0.5 line-clamp-1 text-xs'>
+                  {livre.author}
+                </span>
+                <span className='mt-2 flex items-center gap-3'>
+                  <span className='bg-base-300 block h-1.5 flex-1 overflow-hidden rounded-full'>
+                    <span className='bg-primary block h-full' style={{ width: `${lu}%` }} />
+                  </span>
+                  <span className='text-base-content/70 text-xs'>{lu} %</span>
+                  <span className='bg-primary text-primary-content rounded-full px-3 py-1 text-xs font-bold'>
+                    Continuer
+                  </span>
+                </span>
+              </span>
             </button>
           );
         })}
@@ -218,6 +232,7 @@ export function ALaUne({
   if (livres.length === 0) return null;
   return (
     <section className='mb-7 shrink-0'>
+      <h2 className='mb-2 px-4 text-lg font-bold'>⭐ À la une</h2>
       <div className='no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-4'>
         {livres.map((livre, i) => {
           const entier = getOPDSLocalizedText(livre.metadata?.title) || '';
@@ -254,9 +269,6 @@ export function ALaUne({
                   />
                 </span>
                 <span className='min-w-0 flex-1'>
-                  <span className='block text-[0.7rem] font-semibold tracking-wider text-white/80 uppercase'>
-                    À la une
-                  </span>
                   <span className='mt-1 line-clamp-4 text-lg leading-tight font-bold'>{titre}</span>
                   <span className='mt-1 line-clamp-1 text-sm text-white/85'>
                     {personNames(livre.metadata?.author).join(', ')}

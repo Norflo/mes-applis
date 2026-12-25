@@ -69,7 +69,8 @@ change('src/app/opds/components/Navigation.tsx', ("""  useEffect(() => {
     }
   }, [hasSearch]);
 
-""", ""))
+""", ""),
+  ("placeholder={_('Search in OPDS Catalog...')}", "placeholder='Chercher un livre, un auteur…'"))
 
 # 5) Page d'accueil : lectures en cours, rubriques en pastilles, genres en tuiles de couleur ; lettres en petite grille.
 change('src/app/opds/components/FeedView.tsx',
@@ -89,6 +90,7 @@ change('src/app/opds/components/FeedView.tsx',
               )}
               <div className={sontDesLettres(feed.navigation) ? 'hidden' : navigationClassName}>
 """),
+  ("        {downloadable.size > 0 &&\n          (selected ? (", "        {!accueil &&\n          downloadable.size > 0 &&\n          (selected ? ("),
   ("""          {/* Groups */}
 """, """          {accueil && !listView && <LecturesEnCours />}
           {accueil && !listView && (
@@ -118,7 +120,9 @@ change('src/app/opds/components/FeedView.tsx',
                   ) : useCarousel ? (
 """),
   ("<div data-carousel-item className='w-32 pe-4'>", "<div data-carousel-item className={accueil ? 'w-40 pe-4' : 'w-32 pe-4'}>"))
-change('src/app/opds/page.tsx', ("            listView={listView}\n          />", "            listView={listView}\n            accueil={!!state.startURL && state.currentURL === state.startURL}\n          />"))
+change('src/app/opds/page.tsx',
+  ("          onAddCatalog={handleOpenAddCatalog}\n          listView=", "          listView="),
+  ("            listView={listView}\n          />", "            listView={listView}\n            accueil={!!state.startURL && state.currentURL === state.startURL}\n          />"))
 
 # 6) Fiche d'ajout déjà remplie : il ne reste que l'identifiant et le mot de passe.
 change('src/app/opds/components/CatalogManager.tsx', ("const EMPTY_NEW_CATALOG = {\n  name: '',\n  url: '',", "const EMPTY_NEW_CATALOG = {\n  name: 'Mes livres',\n  url: 'http://192.168.0.100:8083/opds',"))
