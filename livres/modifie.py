@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Transforme Readest en « Mes livres » : ouverture directe sur le catalogue et page d'accueil redessinée.
 Chaque repère doit exister une seule fois : si Readest change trop, la fabrication s'arrête au lieu de donner une appli cassée."""
-import pathlib, shutil, sys
+import pathlib, shutil, subprocess, sys
 A = pathlib.Path(sys.argv[1]) / 'apps/readest-app'
 ICI = pathlib.Path(__file__).parent
 
-def change(fichier, *paires):
+def change(fichier, *paires, fois=1):
     f = A / fichier; s = f.read_text('utf-8')
     for avant, apres in paires:
         n = s.count(avant)
-        if n != 1: sys.exit(f'{fichier} : repère trouvé {n} fois : {avant[:70]!r}')
+        if n != fois: sys.exit(f'{fichier} : repère trouvé {n} fois : {avant[:70]!r}')
         s = s.replace(avant, apres)
     f.write_text(s, 'utf-8')
 
@@ -124,9 +124,50 @@ change('src/app/opds/page.tsx',
   ("          onAddCatalog={handleOpenAddCatalog}\n          listView=", "          listView="),
   ("            listView={listView}\n          />", "            listView={listView}\n            accueil={!!state.startURL && state.currentURL === state.startURL}\n          />"))
 
+# 5 bis) Fermer un livre ramène à la page d'accueil, jamais à la fiche du livre ni à la liste des livres téléchargés.
+change('src/app/reader/components/Reader.tsx',
+  ("import { useSettingsStore } from '@/store/settingsStore';\n", "import { useSettingsStore } from '@/store/settingsStore';\nimport { allerAccueil } from '@/app/opds/components/MesLivres';\n"),
+  ("{ onClose: () => router.back() }", "{\n        onClose: () => allerAccueil(router, () => router.back()),\n      }"))
+change('src/app/reader/components/ReaderContent.tsx',
+  ("import { useSettingsStore } from '@/store/settingsStore';\n", "import { useSettingsStore } from '@/store/settingsStore';\nimport { allerAccueil } from '@/app/opds/components/MesLivres';\n"),
+  ("const libraryArrived = () => !!document.querySelector('.bookshelf');", "const libraryArrived = () => !!document.querySelector('.bookshelf, .opds-page');"),
+  ("    navigateToLibrary(router, '', undefined, true);\n", "    allerAccueil(router, () => navigateToLibrary(router, '', undefined, true));\n"))
+# Sur la page d'accueil, le geste retour met l'appli en arrière-plan. Sans connexion, on garde l'accès aux livres téléchargés.
+change('src/app/opds/page.tsx',
+  ("import { FeedView } from './components/FeedView';\n", "import { FeedView } from './components/FeedView';\nimport { LecturesEnCours, passerEnArrierePlan } from './components/MesLivres';\n"),
+  ("    if (historyIndexRef.current > 0) {\n      handleBack();", "    const surAccueil =\n      viewMode === 'feed' && !!state.startURL && state.currentURL === state.startURL;\n    if (surAccueil && appService?.isAndroidApp) {\n      passerEnArrierePlan();\n    } else if (historyIndexRef.current > 0) {\n      handleBack();"),
+  ("    } else {\n      stashOPDSReturnTarget(searchParams);\n      closeOPDSBrowser(router, searchParams);\n    }", "    } else if (state.startURL && state.currentURL !== state.startURL) {\n      handleGoStart();\n    } else if (appService?.isAndroidApp) {\n      passerEnArrierePlan();\n    } else {\n      stashOPDSReturnTarget(searchParams);\n      closeOPDSBrowser(router, searchParams);\n    }"),
+  ("        'bg-base-100 flex h-screen select-none flex-col',", "        'opds-page bg-base-100 flex h-screen select-none flex-col',"),
+  ("""              stashOPDSReturnTarget(searchParams);
+              router.back();
+            }, 5000);""", """              closeOPDSBrowser(router, searchParams);
+            }, 5000);"""),
+  ("""          <div className='flex h-full items-center justify-center'>
+            <div className='max-w-md text-center'>
+              <h1 className='text-error""", """          <div className='flex min-h-full flex-col justify-center gap-6 py-6'>
+            <LecturesEnCours />
+            <div className='mx-auto max-w-md px-4 text-center'>
+              <h1 className='text-error"""),
+  ("""                {_('Reload Page')}
+              </button>
+""", """                {_('Reload Page')}
+              </button>
+              <button
+                className='btn btn-ghost ms-2'
+                onClick={() => closeOPDSBrowser(router, searchParams)}
+              >
+                Mes livres téléchargés
+              </button>
+"""))
+change('src-tauri/gen/android/app/src/main/java/com/bilingify/readest/MainActivity.kt', fois=2, *[
+  ('"""window.onNativeKeyDown("Back", ${KeyEvent.KEYCODE_BACK});""",\n                            null\n                        )',
+   '"""(function(){window.onNativeKeyDown("Back", ${KeyEvent.KEYCODE_BACK});var s=!!window.__sortie;window.__sortie=false;return s})()"""\n                        ) { sortie -> if (sortie == "true") moveTaskToBack(true) }')])
+
 # 6) Fiche d'ajout déjà remplie : il ne reste que l'identifiant et le mot de passe.
 change('src/app/opds/components/CatalogManager.tsx', ("const EMPTY_NEW_CATALOG = {\n  name: '',\n  url: '',", "const EMPTY_NEW_CATALOG = {\n  name: 'Mes livres',\n  url: 'http://192.168.0.100:8083/opds',"))
 
 # 7) Appli séparée du Readest officiel (les deux peuvent rester installées).
 change('src-tauri/gen/android/app/build.gradle.kts', ('        applicationId = "com.bilingify.readest"\n', '        applicationId = "fr.norflo.meslivres"\n'))
+# 8) Icône et écran d'ouverture propres à l'appli.
+subprocess.run([sys.executable, str(ICI / 'icone.py'), str(A / 'src-tauri/gen/android/app/src/main/res')], check=True)
 print('Modifications appliquées.')

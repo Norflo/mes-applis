@@ -6,6 +6,7 @@ import BookCover from '@/components/BookCover';
 import { CachedImage } from '@/components/CachedImage';
 import { getOPDSLocalizedText, personNames } from '@/services/opds/metadata';
 import { useLibraryStore } from '@/store/libraryStore';
+import { useSettingsStore } from '@/store/settingsStore';
 import { navigateToReader } from '@/utils/nav';
 import { type OPDSCatalog, type OPDSGroup, type OPDSNavigationItem, SYMBOL } from '@/types/opds';
 
@@ -13,6 +14,25 @@ import { type OPDSCatalog, type OPDSGroup, type OPDSNavigationItem, SYMBOL } fro
 export const adresseCatalogue = (catalogues?: OPDSCatalog[]) => {
   const c = catalogues?.find((x) => !x.deletedAt && !x.disabled);
   return c ? `/opds?${new URLSearchParams({ url: c.url, id: c.id })}` : null;
+};
+
+/** Retour à la page d'accueil (depuis un livre) ; sans catalogue enregistré, comportement d'origine. */
+export const allerAccueil = (
+  router: { replace: (adresse: string) => void },
+  autrement: () => void,
+) => {
+  const adresse = adresseCatalogue(useSettingsStore.getState().settings?.opdsCatalogs);
+  if (adresse) router.replace(adresse);
+  else autrement();
+};
+
+/** Retour depuis la page d'accueil : l'appli passe en arrière-plan (MainActivity lit ce signal). */
+export const passerEnArrierePlan = () => {
+  const w = window as Window & { __sortie?: boolean };
+  w.__sortie = true;
+  setTimeout(() => {
+    w.__sortie = false;
+  }, 1000);
 };
 
 interface RubriquesProps {
@@ -232,7 +252,7 @@ export function ALaUne({
   if (livres.length === 0) return null;
   return (
     <section className='mb-7 shrink-0'>
-      <h2 className='mb-2 px-4 text-lg font-bold'>⭐ À la une</h2>
+      <h2 className='mb-2 px-4 text-lg font-bold'>🔥 À la une</h2>
       <div className='no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-4'>
         {livres.map((livre, i) => {
           const entier = getOPDSLocalizedText(livre.metadata?.title) || '';
