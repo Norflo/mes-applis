@@ -37,6 +37,7 @@ ex-fend-off	She managed to fend off the attacker.
 ex-file-a-motion	The lawyer will file a motion to dismiss the case.
 ex-fledgling	It's a fledgling company with only five employees.
 ex-foam	I'd like a cappuccino with extra foam.
+ex-forecast	The weather forecast is no cause for joy.
 ex-forehead	She kissed him on the forehead.
 ex-foresight	Whatever you do, do it with foresight, focusing on the result.
 ex-forfeit	If you cancel now, you'll forfeit your deposit.
