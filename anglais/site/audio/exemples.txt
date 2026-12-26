@@ -113,6 +113,7 @@ ex-rid	I want to get rid of him.
 ex-riddle	Can you solve this riddle?
 ex-ridge	We walked along the mountain ridge.
 ex-rift	My granddaughter's behaviour has caused a rift in our family.
+ex-riot	The mob is rioting in the streets.
 ex-rip	The taxi guy wanted to rip me off.
 ex-ripe	The apples are not yet ripe for harvest.
 ex-ripen	Leave the bananas to ripen for a few days.
