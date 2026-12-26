@@ -74,7 +74,7 @@ change('src/app/opds/components/Navigation.tsx', ("""  useEffect(() => {
 
 # 5) Page d'accueil : lectures en cours, rubriques en pastilles, genres en tuiles de couleur ; lettres en petite grille.
 change('src/app/opds/components/FeedView.tsx',
-  ("import { NavigationCard } from './NavigationCard';\n", "import { NavigationCard } from './NavigationCard';\nimport { ALaUne, GrilleLettres, LecturesEnCours, RayonRubriques, sontDesLettres } from './MesLivres';\n"),
+  ("import { NavigationCard } from './NavigationCard';\n", "import { NavigationCard } from './NavigationCard';\nimport { ALaUne, estALaUne, GrilleLettres, LecturesEnCours, RayonRubriques, sontDesLettres } from './MesLivres';\n"),
   ("  listView?: boolean;\n}\n\nconst gridClassName", "  listView?: boolean;\n  accueil?: boolean;\n}\n\nconst gridClassName"),
   ("  listView = false,\n}: FeedViewProps) {", "  listView = false,\n  accueil = false,\n}: FeedViewProps) {"),
   ("""            <section className='opds-navigation shrink-0 pb-6'>
@@ -105,6 +105,7 @@ change('src/app/opds/components/FeedView.tsx',
 
           {/* Groups */}
 """),
+  ("className={`shrink-0 ${useCarousel ? 'mb-6' : 'mb-12'}`}", "className={`shrink-0 ${useCarousel ? 'mb-6' : 'mb-12'} ${accueil && estALaUne(group) ? 'hidden' : ''}`}"),
   ("""                {group.navigation &&
                   (useCarousel ? (
 """, """                {group.navigation &&

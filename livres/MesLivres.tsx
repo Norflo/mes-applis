@@ -233,7 +233,10 @@ export function LecturesEnCours() {
   );
 }
 
-/** Grandes affiches en tête de page : les mieux notés du jour, sur un fond tiré de leur couverture. */
+/** Le rayon « À la une » est montré en grandes affiches, donc pas une deuxième fois en rayon. */
+export const estALaUne = (g?: OPDSGroup) => /à la une/i.test(g?.metadata?.title || '');
+
+/** Grandes affiches en tête de page : suggestions et découvertes du jour, choisies par le NAS. */
 export function ALaUne({
   groupes,
   baseURL,
@@ -247,8 +250,8 @@ export function ALaUne({
   onPublicationSelect: (groupIndex: number, itemIndex: number) => void;
   onGenerateCachedImageUrl: ImageUrl;
 }) {
-  const rang = groupes?.findIndex((g) => /mieux notés/i.test(g.metadata?.title || '')) ?? -1;
-  const livres = groupes?.[rang]?.publications?.slice(0, 6) ?? [];
+  const rang = groupes?.findIndex(estALaUne) ?? -1;
+  const livres = groupes?.[rang]?.publications ?? [];
   if (livres.length === 0) return null;
   return (
     <section className='mb-7 shrink-0'>
@@ -258,6 +261,7 @@ export function ALaUne({
           const entier = getOPDSLocalizedText(livre.metadata?.title) || '';
           const [titre, note] = entier.split(' ★ ');
           const adresse = livre.images?.[0]?.href;
+          const raison = livre.links?.find((l) => [l.rel ?? []].flat().includes('raison'))?.title;
           const image = adresse ? resolveURL(adresse, baseURL) : null;
           return (
             <button
@@ -289,7 +293,12 @@ export function ALaUne({
                   />
                 </span>
                 <span className='min-w-0 flex-1'>
-                  <span className='mt-1 line-clamp-4 text-lg leading-tight font-bold'>{titre}</span>
+                  {raison && (
+                    <span className='mb-1 line-clamp-2 text-xs leading-tight font-semibold text-amber-200'>
+                      {raison}
+                    </span>
+                  )}
+                  <span className='line-clamp-3 text-lg leading-tight font-bold'>{titre}</span>
                   <span className='mt-1 line-clamp-1 text-sm text-white/85'>
                     {personNames(livre.metadata?.author).join(', ')}
                   </span>
