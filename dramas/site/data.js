@@ -1,6 +1,6 @@
 // Données de l'appli « Mes dramas » : date de dernière vérification et liste des actrices.
 // L'APK relit ce fichier sur GitHub à chaque ouverture : le modifier suffit, rien à réinstaller.
-let MAJ="20 décembre 2026";
+let MAJ="27 décembre 2026";
 let A=[
 {n:"Meng Ziyi",cn:"孟子义",o:"Chine · votre préférée",s:[
 [3,"Blossom","九重紫 · 2024","Dou Zhao renaît dans sa jeunesse et réécrit son destin avec Song Mo.","ok",1],
@@ -18,8 +18,8 @@ u:[["Juin 2027 (provisoire)","Empress Reborn (将门独后), avec Dylan Wang (Te
 [2,"Weaving a Tale of Love","风起霓裳 · 2021","Sous les Tang, une couturière de talent et le jeune lettré Pei Xingjian. Il existe une saison 2.","q",0],
 [1,"The Journey of Legend","2025","Wuxia (aventure et arts martiaux) avec Cheng Yi ; la romance y est moins centrale.","q",0],
 [1,"The Awake","醒来 · 2026","Espionnage à Shanghai en 1941, avec Ou Hao et Feng Shaofeng : elle joue Jin Bao, reine du dancing et agente secrète. Pas de vraie romance centrale, et son personnage meurt à la fin.","sad",0],
-[1,"Live in This Moment","此刻的生活 · 2026","Série moderne (30 épisodes) avec Tang Yan et Yu Feihong : cinq femmes à Shanghai ; elle joue Feng Jiajing, mère seule qui fuit un mari tyrannique. Pas de romance centrale. Diffusée depuis le 3 décembre 2026 sur CCTV-8, Tencent Video et WeTV.","q",0]],
-u:[["Tournage prévu vers le Nouvel An chinois 2027","南阳升号 (CCTV et Youku), réalisé par Ju Jueliang : drama historique dont elle tient le rôle principal, autour de la garde secrète de l'empereur et de la route maritime de la soie. Pas encore officialisé par son studio."],
+[1,"Live in This Moment","此刻的生活 · 2026","Série moderne (30 épisodes) avec Tang Yan et Yu Feihong : cinq femmes à Shanghai ; elle joue Feng Jiajing, mère seule qui fuit un mari tyrannique. Pas de romance centrale. Série terminée en décembre 2026 (CCTV-8, Tencent Video et WeTV) ; fin positive : elle divorce, obtient la garde de sa fille et devient indépendante.","ok",0]],
+u:[["Tournage prévu vers le Nouvel An chinois 2027","南阳升号 (CCTV et Youku), réalisé par Ju Jueliang : drama historique dont elle tient le rôle principal, autour de la garde secrète de l'empereur et de la route maritime de la soie. Selon la presse chinoise, romance sous les Song : deux marchands de céladon, d'abord ennemis, tombent amoureux à bord d'un navire. Lancement du tournage annoncé début décembre à Yangjiang, sans que son nom soit cité ; pas encore officialisé par son studio."],
 ["Rumeur, non confirmée","清离令, avec Bi Wenjun : enquête historique dont le tournage serait prévu à Hengdian ; aucune annonce officielle."]]},
 {n:"Song Zuer",cn:"宋祖儿",o:"Chine",s:[
 [3,"The Prisoner of Beauty","折腰 · 2025","Un mariage politique entre ennemis qui devient un grand amour.","ok",0]],
