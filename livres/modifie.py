@@ -72,9 +72,9 @@ change('src/app/opds/components/Navigation.tsx', ("""  useEffect(() => {
 """, ""),
   ("placeholder={_('Search in OPDS Catalog...')}", "placeholder='Chercher un livre, un auteur…'"))
 
-# 5) Page d'accueil : lectures en cours, rubriques en pastilles, genres en tuiles de couleur ; lettres en petite grille.
+# 5) Page d'accueil : lectures en cours, rubriques en pastilles, genres en tuiles de couleur ; thèmes, genres, prix et lettres en affiches.
 change('src/app/opds/components/FeedView.tsx',
-  ("import { NavigationCard } from './NavigationCard';\n", "import { NavigationCard } from './NavigationCard';\nimport { ALaUne, estALaUne, GrilleLettres, LecturesEnCours, RayonRubriques, sontDesLettres } from './MesLivres';\n"),
+  ("import { NavigationCard } from './NavigationCard';\n", "import { NavigationCard } from './NavigationCard';\nimport { ALaUne, estALaUne, GrilleAffiches, GrilleLettres, LecturesEnCours, ontDesAffiches, RayonRubriques, sontDesLettres } from './MesLivres';\n"),
   ("  listView?: boolean;\n}\n\nconst gridClassName", "  listView?: boolean;\n  accueil?: boolean;\n}\n\nconst gridClassName"),
   ("  listView = false,\n}: FeedViewProps) {", "  listView = false,\n  accueil = false,\n}: FeedViewProps) {"),
   ("""            <section className='opds-navigation shrink-0 pb-6'>
@@ -86,6 +86,7 @@ change('src/app/opds/components/FeedView.tsx',
                   baseURL={baseURL}
                   resolveURL={resolveURL}
                   onNavigate={onNavigate}
+                  onGenerateCachedImageUrl={onGenerateCachedImageUrl}
                 />
               )}
               <div className={sontDesLettres(feed.navigation) ? 'hidden' : navigationClassName}>
@@ -118,8 +119,18 @@ change('src/app/opds/components/FeedView.tsx',
                       onNavigate={onNavigate}
                       onGenerateCachedImageUrl={onGenerateCachedImageUrl}
                     />
+                  ) : ontDesAffiches(group.navigation) ? (
+                    <GrilleAffiches
+                      items={group.navigation}
+                      baseURL={baseURL}
+                      resolveURL={resolveURL}
+                      onNavigate={onNavigate}
+                      onGenerateCachedImageUrl={onGenerateCachedImageUrl}
+                    />
                   ) : useCarousel ? (
 """),
+  # Sur une page d'affiches, « Tout afficher » ne ferait que rouvrir la même page.
+  ("        {group.links && group.links.length > 0 && (\n", "        {!(!accueil && ontDesAffiches(group.navigation)) && group.links && group.links.length > 0 && (\n"),
   ("<div data-carousel-item className='w-32 pe-4'>", "<div data-carousel-item className={accueil ? 'w-40 pe-4' : 'w-32 pe-4'}>"))
 change('src/app/opds/page.tsx',
   ("          onAddCatalog={handleOpenAddCatalog}\n          listView=", "          listView="),
