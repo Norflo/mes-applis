@@ -10,8 +10,10 @@ import { useSettingsStore } from "@/store/settingsStore";
 import { navigateToReader } from "@/utils/nav";
 import {
   type OPDSCatalog,
+  type OPDSFeed,
   type OPDSGroup,
   type OPDSNavigationItem,
+  type OPDSPublication,
   SYMBOL,
 } from "@/types/opds";
 
@@ -451,6 +453,124 @@ export function ALaUne({
             </button>
           );
         })}
+      </div>
+    </section>
+  );
+}
+
+/** Le NAS joint à chaque livre d'une série un lien « serie » dont le titre est « tome|nom de la série ». */
+const lienSerie = (livre?: OPDSPublication | null) => {
+  const lien = livre?.links?.find((l) =>
+    [l.rel ?? []].flat().includes("serie"),
+  );
+  const coupe = lien?.title?.indexOf("|") ?? -1;
+  if (!lien?.href || coupe < 0) return null;
+  return {
+    href: lien.href,
+    tome: lien.title!.slice(0, coupe),
+    nom: lien.title!.slice(coupe + 1),
+  };
+};
+
+export interface FluxSerie {
+  feed: OPDSFeed;
+  baseURL: string;
+}
+
+/** Dans la fiche d'un livre : tous les tomes de sa série, dans l'ordre, à un geste. */
+export function TomesSerie({
+  publication,
+  baseURL,
+  resolveURL,
+  lireSerie,
+  onTome,
+  onGenerateCachedImageUrl,
+}: {
+  publication: OPDSPublication;
+  baseURL: string;
+  resolveURL: (url: string, base: string) => string;
+  lireSerie: (url: string) => Promise<FluxSerie | null>;
+  onTome: (url: string, serie: FluxSerie, rang: number) => void;
+  onGenerateCachedImageUrl: ImageUrl;
+}) {
+  const ici = lienSerie(publication);
+  const url = ici ? resolveURL(ici.href, baseURL) : "";
+  const [lu, setLu] = useState<{ url: string; serie: FluxSerie } | null>(null);
+  useEffect(() => {
+    if (!url) return;
+    let parti = false;
+    void lireSerie(url).then((serie) => {
+      if (!parti && serie) setLu({ url, serie });
+    });
+    return () => {
+      parti = true;
+    };
+  }, [url, lireSerie]);
+
+  if (!ici) return null;
+  const serie = lu?.url === url ? lu.serie : null;
+  const livres = serie?.feed.publications ?? [];
+  if (serie && livres.length < 2) return null;
+  // Un numéro porté par plusieurs livres est douteux (souvent un « 1 » par défaut) : on montre alors le titre seul.
+  const tomes = livres.map((l) => lienSerie(l)?.tome);
+  const seul = (l: OPDSPublication) => {
+    const tome = lienSerie(l)?.tome;
+    return !!tome && tomes.filter((t) => t === tome).length === 1;
+  };
+  return (
+    <section className="-mx-6 mb-6">
+      <h2 className="mb-2 px-6 text-base leading-tight font-bold">
+        📚 {ici.nom}
+        <span className="text-base-content/60 text-sm font-normal">
+          {serie ? ` · ${livres.length} livres` : ""}
+        </span>
+      </h2>
+      <div className="no-scrollbar flex min-h-44 gap-3 overflow-x-auto px-6 pt-1 pb-1">
+        {serie &&
+          livres.map((livre, i) => {
+            const [titre, note] = (
+              getOPDSLocalizedText(livre.metadata?.title) || ""
+            ).split(" ★ ");
+            const adresse = livre.images?.[0]?.href;
+            const actuel = livre.metadata?.id === publication.metadata?.id;
+            return (
+              <button
+                key={livre.metadata?.id ?? i}
+                type="button"
+                aria-current={actuel}
+                disabled={actuel}
+                onClick={() => onTome(url, serie, i)}
+                className="w-24 shrink-0 text-start active:scale-[0.98]"
+              >
+                <Paresseux
+                  className={`bg-base-200 relative block aspect-28/41 w-full overflow-hidden rounded-md shadow-md ${
+                    actuel ? "ring-primary ring-3" : ""
+                  }`}
+                >
+                  <CachedImage
+                    src={adresse ? resolveURL(adresse, serie.baseURL) : null}
+                    alt=""
+                    fill
+                    className="object-cover"
+                    sizes="96px"
+                    onGenerateCachedImageUrl={onGenerateCachedImageUrl}
+                  />
+                </Paresseux>
+                <span className="mt-1.5 block text-xs font-bold">
+                  {seul(livre) && `Tome ${lienSerie(livre)?.tome}`}
+                  {note && (
+                    <span className="text-base-content/70 font-normal">
+                      {" "}
+                      ★ {note.split(" ")[0]}
+                    </span>
+                  )}
+                </span>
+                <span className="text-base-content/70 line-clamp-2 block text-xs leading-tight">
+                  {actuel ? "Ce livre" : titre}
+                </span>
+              </button>
+            );
+          })}
       </div>
     </section>
   );

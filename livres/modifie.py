@@ -171,6 +171,83 @@ change('src/app/opds/page.tsx',
                 Mes livres téléchargés
               </button>
 """))
+# 5 ter) Fiche d'un livre : les autres tomes de sa série, juste sous la couverture et le bouton de téléchargement.
+change('src/app/opds/components/PublicationView.tsx',
+  ("import { useEffect, useMemo, useState } from 'react';\n", "import { type ReactNode, useEffect, useMemo, useState } from 'react';\n"),
+  ("interface PublicationViewProps {\n", "interface PublicationViewProps {\n  serie?: ReactNode;\n"),
+  ("export function PublicationView({\n", "export function PublicationView({\n  serie,\n"),
+  ("      <div className='max-w-xl items-start space-y-6'>\n        {/* Description */}", "      {serie}\n\n      <div className='max-w-xl items-start space-y-6'>\n        {/* Description */}"))
+change('src/app/opds/page.tsx',
+  ("import { LecturesEnCours, passerEnArrierePlan } from './components/MesLivres';\n", "import {\n  type FluxSerie,\n  LecturesEnCours,\n  passerEnArrierePlan,\n  TomesSerie,\n} from './components/MesLivres';\n"),
+  ("  // When a publication is listed in summary form but advertises", """  const lireSerie = useCallback(async (adresse: string): Promise<FluxSerie | null> => {
+    try {
+      let serie: FluxSerie | null = null;
+      let suite: string | undefined = adresse;
+      for (let page = 0; suite && page < 8; page++) {
+        const { username, password, customHeaders } = getOPDSCatalogAuth(getCatalogAuth(), suite);
+        const res: Response = await fetchWithAuth(
+          suite,
+          username,
+          password,
+          isWebAppPlatform(),
+          {},
+          customHeaders,
+          allowsSelfSignedCertAt(certOwnerRef.current, suite),
+        );
+        if (!res.ok) break;
+        const feed = getFeed(parseOPDSXML(await res.text())) as OPDSFeed;
+        if (serie) {
+          serie.feed.publications = [
+            ...(serie.feed.publications ?? []),
+            ...(feed.publications ?? []),
+          ];
+        } else {
+          serie = { feed, baseURL: res.url };
+        }
+        const lien = feed.links?.find((l) => [l.rel ?? []].flat().includes('next'))?.href;
+        suite = lien ? resolveURL(lien, res.url) : undefined;
+      }
+      return serie;
+    } catch (e) {
+      console.warn('Tomes de la série :', e);
+      return null;
+    }
+  }, []);
+
+  // Un autre tome s'ouvre comme une nouvelle page : le geste retour ramène à la fiche précédente.
+  const handleTome = useCallback(
+    (url: string, { feed, baseURL }: FluxSerie, itemIndex: number) => {
+      const choix = { groupIndex: -1, itemIndex };
+      const newState = { feed, baseURL, currentURL: url, startURL: startURLRef.current ?? undefined };
+      lastLoadedKeyRef.current = `${catalogId}::${url}`;
+      const newURL = new URL(window.location.href);
+      newURL.searchParams.set('url', url);
+      newURL.searchParams.set('pub', `-1:${itemIndex}`);
+      window.history.pushState({}, '', newURL.toString());
+      setState(newState);
+      setSelectedPublication(choix);
+      setViewMode('publication');
+      addToHistory(url, newState, 'publication', choix);
+    },
+    [addToHistory, catalogId],
+  );
+
+  // When a publication is listed in summary form but advertises"""),
+  ("""          <PublicationView
+            publication={publication}
+""", """          <PublicationView
+            publication={publication}
+            serie={
+              <TomesSerie
+                publication={publication}
+                baseURL={state.baseURL}
+                resolveURL={resolveURL}
+                lireSerie={lireSerie}
+                onTome={handleTome}
+                onGenerateCachedImageUrl={handleGenerateCachedImageUrl}
+              />
+            }
+"""))
 change('src-tauri/gen/android/app/src/main/java/com/bilingify/readest/MainActivity.kt', fois=2, *[
   ('"""window.onNativeKeyDown("Back", ${KeyEvent.KEYCODE_BACK});""",\n                            null\n                        )',
    '"""(function(){window.onNativeKeyDown("Back", ${KeyEvent.KEYCODE_BACK});var s=!!window.__sortie;window.__sortie=false;return s})()"""\n                        ) { sortie -> if (sortie == "true") moveTaskToBack(true) }')])
