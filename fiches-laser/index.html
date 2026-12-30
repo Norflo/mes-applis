@@ -679,6 +679,11 @@ if (typeof module !== "undefined") module.exports = Importer;
   }
   var OPT_KEY = {}; CAT.options.forEach(function (o) { OPT_KEY[zoneKey(o.label)] = o.label; });
   function canonZone(label) { return OPT[label] ? label : (OPT_KEY[zoneKey(label)] || String(label).trim()); }
+  // Chez une femme, « Sillon interfessier » sans précision (ou SIF) = « Sillon interfessier féminin »
+  function zoneFor(p, label) {
+    var l = canonZone(label);
+    return p.sex === "F" && /^(sif|sillon inter ?fessier)$/.test(zoneKey(l)) ? "Sillon interfessier féminin" : l;
+  }
   function emptyTreat(t) { return !t || [t.laser, t.pam, t.pulse, t.fluence].every(function (v) { return v == null || v === ""; }); }
   // Réunit la zone b dans la zone a. Refuse (false) si une même séance a des réglages différents dans les deux : rien n'est perdu.
   function mergeZones(p, a, b) {
@@ -698,14 +703,14 @@ if (typeof module !== "undefined") module.exports = Importer;
   }
   function tidyZones(p) {
     if (!p.zones || !p.sessions) return;
-    p.zones.forEach(function (z) { z.label = canonZone(z.label); });
+    p.zones.forEach(function (z) { z.label = zoneFor(p, z.label); });
     p.zones.slice().forEach(function (z) {
       var first = p.zones.find(function (x) { return zoneKey(x.label) === zoneKey(z.label); });
       if (first && first !== z) mergeZones(p, first, z);
     });
   }
   function addZone(p, label) {   // zone déjà sur la fiche : on la reprend au lieu d'en créer une 2e
-    var l = canonZone(label), z = p.zones.find(function (x) { return zoneKey(x.label) === zoneKey(l); });
+    var l = zoneFor(p, label), z = p.zones.find(function (x) { return zoneKey(x.label) === zoneKey(l); });
     if (!z) { z = { id: Importer.uid(), label: l }; p.zones.push(z); }
     return z;
   }
@@ -897,7 +902,7 @@ if (typeof module !== "undefined") module.exports = Importer;
       var isNew = !p;
       if (isNew) { p = Importer.newPatient(d.name); p.source = "AMESLA"; S.patients.push(p); }
       changes.forEach(function (c) { p[c.k] = c.v; });
-      newZones.forEach(function (l) { addZone(p, l); });
+      newZones.forEach(function (l) { addZone(p, l); }); tidyZones(p);
       if (id && String(p.amesla || "").split("+").indexOf(id) < 0) p.amesla = p.amesla ? p.amesla + "+" + id : id;
       try { await savePatient(p); toast(isNew ? "Fiche créée ✓" : "Fiche mise à jour ✓"); }
       catch (err) { toast("Erreur d'enregistrement : " + err.message, false); }
@@ -1581,7 +1586,7 @@ if (typeof module !== "undefined") module.exports = Importer;
     if (ph2) { p.prev = p.prev || {}; var hs = (p.prev.hair || []).slice(), v4 = ph2.getAttribute("data-prevhair"), ix = hs.indexOf(v4);
       if (ix >= 0) hs.splice(ix, 1); else hs.push(v4); p.prev.hair = hs; saveSoon(p); return renderPatient(); }
     var sx = e.target.closest("[data-sex]");
-    if (sx) { var v2 = sx.getAttribute("data-sex"); p.sex = p.sex === v2 ? null : v2; saveSoon(p); return renderPatient(); }
+    if (sx) { var v2 = sx.getAttribute("data-sex"); p.sex = p.sex === v2 ? null : v2; tidyZones(p); saveSoon(p); return renderPatient(); }
     var ph = e.target.closest("[data-photo]");
     if (ph) { var v = +ph.getAttribute("data-photo"); p.phototype = p.phototype === v ? null : v; saveSoon(p); return renderPatient(); }
     var rmz = e.target.closest("[data-rmzone]");
@@ -1590,7 +1595,7 @@ if (typeof module !== "undefined") module.exports = Importer;
     if (zc) {
       var z = p.zones.find(function (x) { return x.id === zc.getAttribute("data-zone"); });
       return openPicker(zoneInfo(z.label).bloc, [z.label], function (label) {
-        var l = canonZone(label), other = p.zones.find(function (x) { return x !== z && zoneKey(x.label) === zoneKey(l); });
+        var l = zoneFor(p, label), other = p.zones.find(function (x) { return x !== z && zoneKey(x.label) === zoneKey(l); });
         if (other) {
           if (!confirm("La zone « " + other.label + " » est déjà sur la fiche.\n\nRéunir « " + z.label + " » avec elle ? Toutes les séances sont gardées.")) return;
           if (!mergeZones(p, other, z)) return toast("Pas réunies : une même séance a des réglages différents dans les deux zones", false);
