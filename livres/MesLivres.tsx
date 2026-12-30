@@ -518,7 +518,9 @@ export function TomesSerie({
     return !!tome && tomes.filter((t) => t === tome).length === 1;
   };
   return (
-    <section className="-mx-6 mb-6">
+    // « relative z-10 » : la fiche envoyée par le NAS pose une bande invisible au-dessus d'elle (toucher la couverture
+    // = plein écran) ; sans cela, elle recouvre les tomes de gauche et ouvre la couverture du livre affiché.
+    <section className="relative z-10 -mx-6 pb-6">
       <h2 className="mb-2 px-6 text-base leading-tight font-bold">
         📚 {ici.nom}
         <span className="text-base-content/60 text-sm font-normal">
