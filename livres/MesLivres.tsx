@@ -512,11 +512,12 @@ export function TomesSerie({
   const livres = serie?.feed.publications ?? [];
   if (serie && livres.length < 2) return null;
   // Un numéro porté par plusieurs livres est douteux (souvent un « 1 » par défaut) : on montre alors le titre seul.
-  const tomes = livres.map((l) => lienSerie(l)?.tome);
-  const seul = (l: OPDSPublication) => {
-    const tome = lienSerie(l)?.tome;
-    return !!tome && tomes.filter((t) => t === tome).length === 1;
-  };
+  // Le même tome en français et en anglais porte normalement le même numéro : on compare langue par langue.
+  const cleTome = (l: OPDSPublication) =>
+    `${lienSerie(l)?.tome}|${[l.metadata?.language ?? ""].flat().join()}`;
+  const tomes = livres.map(cleTome);
+  const seul = (l: OPDSPublication) =>
+    !!lienSerie(l)?.tome && tomes.filter((t) => t === cleTome(l)).length === 1;
   return (
     // « relative z-10 » : la fiche envoyée par le NAS pose une bande invisible au-dessus d'elle (toucher la couverture
     // = plein écran) ; sans cela, elle recouvre les tomes de gauche et ouvre la couverture du livre affiché.
