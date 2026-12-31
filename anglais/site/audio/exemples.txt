@@ -47,6 +47,7 @@ ex-garner	The proposal garnered a lot of support.
 ex-gifted	He's a gifted musician.
 ex-give-off	These flowers give off a lovely smell.
 ex-give-way	The old bridge suddenly gave way.
+ex-gloom	When you were a child you feared the gloom.
 ex-goose	A goose was swimming on the lake.
 ex-grant	The bank granted him a loan.
 ex-grief	She was overcome with grief after her father's death.
