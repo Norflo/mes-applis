@@ -52,6 +52,7 @@ ex-gloom	When you were a child you feared the gloom.
 ex-goose	A goose was swimming on the lake.
 ex-grant	The bank granted him a loan.
 ex-grief	She was overcome with grief after her father's death.
+ex-grievance	He is apt to say atrocious things and to exaggerate his grievances.
 ex-grieve	It takes time to grieve for a loved one.
 ex-groom	They are grooming him to take over the company.
 ex-ground	Despite the pressure, she held her ground.
